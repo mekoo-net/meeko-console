@@ -179,8 +179,8 @@ export class StaffMock implements StaffPort {
     return ok(staffUserSchema.parse(user));
   }
 
-  async resetStaffPassword(_uid: string, _newPassword: string): Promise<AppResult<StaffUser>> {
-    const user = staffUsers.find((u) => u.uid === _uid);
+  async resetStaffPassword(uid: string): Promise<AppResult<StaffUser>> {
+    const user = staffUsers.find((u) => u.uid === uid);
     if (!user) return fail({ code: 'not_found', message: '管理员不存在' });
     user.updatedAtUtc = now();
     return ok(staffUserSchema.parse(user));

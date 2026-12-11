@@ -27,7 +27,8 @@ const loading = computed(() => list.loading.value);
 const drawer = ref(false);
 const drawerMode = ref<'create' | 'edit'>('create');
 const saving = ref(false);
-const loadingDetail = ref(false);
+/** 正在取明细的那一行；按行记，别的行的按钮不跟着转。 */
+const loadingRoleId = ref<string | null>(null);
 const editingId = ref<string | null>(null);
 const editingIsSystem = ref(false);
 
@@ -37,8 +38,12 @@ const form = reactive({
   permissionCodes: [] as string[],
 });
 
+/** 没有写权限的人只能看，整张表单都不可改。 */
+const viewOnly = computed(() => !canWrite.value);
+
+/** 内置角色的名字和权限集合不能改，描述可以（后端 UpdateRoleAsync 也是这么分的）。 */
 const permissionsReadonly = computed(
-  () => drawerMode.value === 'edit' && editingIsSystem.value,
+  () => viewOnly.value || (drawerMode.value === 'edit' && editingIsSystem.value),
 );
 
 // ---- 权限树 ----------------------------------------------------------------
@@ -68,10 +73,17 @@ async function loadCatalog(): Promise<void> {
 
 onMounted(loadCatalog);
 
-/** 目录 ∪ 角色已有码：即使出现目录之外的历史码也不丢勾选。 */
+/** 打开抽屉那一刻角色已有的码，编辑过程中不变。 */
+const openedCodes = ref<string[]>([]);
+
+/**
+ * 目录 ∪ 角色已有码：即使出现目录之外的历史码也不丢勾选。
+ * 不能依赖 form.permissionCodes：el-tree 一收到新 data 就重建全部节点，勾选会退回上次
+ * setCheckedKeys 的状态，连着点几个只剩最后一个。
+ */
 const treeData = computed<PermissionTreeNode[]>(() => {
   const known = new Set(catalogItems.value.map((p) => p.code));
-  const extra = form.permissionCodes.filter((code) => !known.has(code));
+  const extra = openedCodes.value.filter((code) => !known.has(code));
   return buildPermissionTree([...catalogItems.value, ...extra]);
 });
 
@@ -133,12 +145,23 @@ const treeProps = computed(() => ({
 
 watch(permSearch, (q) => treeRef.value?.filter(q));
 
+// 目录可能在抽屉打开之后才加载完，那次重建后要把当前勾选和搜索条件补回去
+watch(
+  treeData,
+  () => {
+    syncTreeChecked();
+    if (permSearch.value) treeRef.value?.filter(permSearch.value);
+  },
+  { flush: 'post' },
+);
+
 // ---- 抽屉 ------------------------------------------------------------------
 
 function resetForm(): void {
   form.name = '';
   form.description = '';
   form.permissionCodes = [];
+  openedCodes.value = [];
 }
 
 async function openCreate(): Promise<void> {
@@ -153,7 +176,8 @@ async function openCreate(): Promise<void> {
 }
 
 async function openEdit(row: StaffRoleListItem): Promise<void> {
-  loadingDetail.value = true;
+  if (loadingRoleId.value) return;
+  loadingRoleId.value = row.id;
   try {
     const res = await getStaffPort().getRole(row.id);
     if (!res.success) {
@@ -167,12 +191,13 @@ async function openEdit(row: StaffRoleListItem): Promise<void> {
     form.name = detail.name;
     form.description = detail.description ?? '';
     form.permissionCodes = [...detail.permissionCodes];
+    openedCodes.value = [...detail.permissionCodes];
     permSearch.value = '';
     drawer.value = true;
     await nextTick();
     syncTreeChecked();
   } finally {
-    loadingDetail.value = false;
+    loadingRoleId.value = null;
   }
 }
 
@@ -293,7 +318,7 @@ async function onDelete(row: StaffRoleListItem): Promise<void> {
           </el-table-column>
           <el-table-column label="操作" width="160" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" :loading="loadingDetail" @click="openEdit(row)">
+              <el-button link type="primary" :loading="loadingRoleId === row.id" @click="openEdit(row)">
                 {{ canWrite ? '编辑' : '查看' }}
               </el-button>
               <el-button
@@ -331,16 +356,16 @@ async function onDelete(row: StaffRoleListItem): Promise<void> {
 
     <el-drawer
       v-model="drawer"
-      :title="drawerMode === 'create' ? '新建角色' : (permissionsReadonly ? '查看角色' : '编辑角色')"
+      :title="drawerMode === 'create' ? '新建角色' : (viewOnly ? '查看角色' : '编辑角色')"
       size="560px"
       destroy-on-close
     >
       <el-form label-width="72px" @submit.prevent="submitDrawer">
         <el-form-item label="角色名" required>
-          <el-input v-model="form.name" :disabled="permissionsReadonly && drawerMode === 'edit'" />
+          <el-input v-model="form.name" :disabled="permissionsReadonly" />
         </el-form-item>
         <el-form-item label="描述">
-          <el-input v-model="form.description" type="textarea" :rows="2" />
+          <el-input v-model="form.description" type="textarea" :rows="2" :disabled="viewOnly" />
         </el-form-item>
         <el-form-item label="权限">
           <div class="perm-tree" v-loading="catalogLoading">
@@ -385,11 +410,11 @@ async function onDelete(row: StaffRoleListItem): Promise<void> {
               </template>
             </el-tree>
           </div>
-          <p v-if="permissionsReadonly" class="perm-hint">系统内置角色的权限集合不可修改，仅可调整描述。</p>
+          <p v-if="!viewOnly && permissionsReadonly" class="perm-hint">系统内置角色的权限集合不可修改，仅可调整描述。</p>
         </el-form-item>
       </el-form>
 
-      <template v-if="canWrite && !permissionsReadonly" #footer>
+      <template v-if="!viewOnly" #footer>
         <el-button @click="drawer = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="submitDrawer">保存</el-button>
       </template>
