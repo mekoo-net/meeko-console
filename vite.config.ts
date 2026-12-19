@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
   //                 页面路由里没有 /oneapi 开头的（价格表那一页是 /components/oneapi/ratecard），所以不用 spaBypass
   //   /me/**      → Keystone（当前用户自助）
   //   /yomi/**  → Yomi 产品门面（前端页面路由仍是 /yomi/*，不经代理）
-  //   /tavern/**  → Tavern 产品门面
+  //   /worldline/**  → WorldLine 产品门面
   //   /toapi/**   → ToApi 产品门面（Meeko.ToApi 控制面）
   const proxyRules = {
     '/admin':         { target: gatewayTarget, changeOrigin: true, bypass: spaBypass },
@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
     '/oneapi':  { target: gatewayTarget, changeOrigin: true },
     '/me':      { target: gatewayTarget, changeOrigin: true, bypass: spaBypass },
     '/yomi':   { target: gatewayTarget, changeOrigin: true, bypass: spaBypass },
-    '/tavern': { target: gatewayTarget, changeOrigin: true, bypass: spaBypass },
+    '/worldline': { target: gatewayTarget, changeOrigin: true, bypass: spaBypass },
     '/toapi':  { target: gatewayTarget, changeOrigin: true, bypass: spaBypass },
   };
 

@@ -3,7 +3,7 @@
  * 列表页满高布局（opt-in）：Header + 筛选 + 表格(height 100%) + 分页。
  * 高度计算与 Yomi 定价页 provider-page 一致，不污染全局 table 样式。
  *
- * `embedded`：嵌在详情页的标签页里（如 Tavern 用户视角），撑满父容器而不是视口——父容器已经扣掉了头部的高度。
+ * `embedded`：嵌在详情页的标签页里（如 WorldLine 用户视角），撑满父容器而不是视口——父容器已经扣掉了头部的高度。
  */
 defineProps<{ embedded?: boolean }>();
 </script>

@@ -2,7 +2,7 @@
  * 外部业务网关接入产品。签发入口在平台设置，各产品共用同一套 UI，
  * 真正的 POST 仍打到各自控制面。
  */
-export type GatewayProductId = 'yomi' | 'tavern' | 'jastalk';
+export type GatewayProductId = 'yomi' | 'worldline' | 'jastalk';
 
 export interface GatewayProduct {
   id: GatewayProductId;
@@ -22,11 +22,11 @@ export const GATEWAY_PRODUCTS: readonly GatewayProduct[] = [
     requireName: true,
   },
   {
-    id: 'tavern',
-    label: 'Tavern',
-    hint: 'Tavern.Gateway → Meeko.Tavern 7082 BackendRpc',
+    id: 'worldline',
+    label: 'WorldLine',
+    hint: 'WorldLine.Gateway → Meeko.WorldLine 7082 BackendRpc',
     configHint:
-      '写入 Tavern.Gateway 配置 Meeko:Tavern:Platform:ClientId / ClientSecret；主密钥 Meeko:Tavern:LlmBackend:HmacKeyBase64 需在平台侧单独配置。',
+      '写入 WorldLine.Gateway 配置 Meeko:WorldLine:Platform:ClientId / ClientSecret；主密钥 Meeko:WorldLine:LlmBackend:HmacKeyBase64 需在平台侧单独配置。',
     requireName: true,
   },
   {

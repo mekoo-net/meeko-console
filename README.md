@@ -86,6 +86,6 @@ pnpm type-check
 
 - 后端加了一种失败：原因码和中英文文案加在 `@platform/contracts`（`src/reasons.ts`、`src/i18n/`），这里不用改。
 - 要对某一种失败做不一样的事：认 `error.reason`，不要比对 `error.message`。
-- Yomi / Tavern / ToApi 的后端还没换到这个形状，它们的失败只有一句 `message`，`requestApiEnvelope` 里原样用；等它们换过来再删那一支。
+- Yomi / WorldLine / ToApi 的后端还没换到这个形状，它们的失败只有一句 `message`，`requestApiEnvelope` 里原样用；等它们换过来再删那一支。
 
 `@platform/contracts` 是子模块，放在 `src/platform/contracts`（别名在 `vite.config.ts`、`tsconfig.app.json`），源码就地用。

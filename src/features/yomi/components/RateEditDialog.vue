@@ -20,7 +20,7 @@ interface Props {
   titleNoun?: string;
   billingType?: BillingType;
   capabilities?: ModelCapabilities | null;
-  /** 默认价格表美元；Tavern 积分价目传 `CREDIT`。 */
+  /** 默认价格表美元；WorldLine 积分价目传 `CREDIT`。 */
   currency?: string;
   /** 给了就能在这几种计量里切换，不给则计量跟着模型走。 */
   billingTypes?: readonly BillingType[];
