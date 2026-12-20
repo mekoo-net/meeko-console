@@ -22,7 +22,7 @@ describe('WorldLineUsersHttpAdapter', () => {
   it('lists users with the uid and keyword the filter gave', async () => {
     request.mockResolvedValueOnce(ok({ items: [USER], total: 1, page: 1, pageSize: 20 }));
     const r = await new WorldLineUsersHttpAdapter().list({ keyword: '林' }, { p: 1, pageSize: 20 });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/users', { query: { p: 1, pageSize: 20, keyword: '林' } });
+    expect(request).toHaveBeenCalledWith('/worldline/admin/users', { query: { p: 1, pageSize: 20, keyword: '林' } });
     expect(r.success && r.data.items[0]?.credits.held).toBe(12.4);
   });
 
@@ -31,7 +31,7 @@ describe('WorldLineUsersHttpAdapter', () => {
       ok({ user: USER, content: null, cards: { worldCards: 1, characterCards: 1 }, market: { listed: 0 } }),
     );
     const r = await new WorldLineUsersHttpAdapter().get(100002333);
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/users/100002333');
+    expect(request).toHaveBeenCalledWith('/worldline/admin/users/100002333');
     expect(r.success && r.data.content).toBeNull();
     expect(r.success && r.data.cards).toEqual({ worldCards: 1, characterCards: 1 });
   });
@@ -62,7 +62,7 @@ describe('WorldLineUsersHttpAdapter', () => {
       }),
     );
     const r = await new WorldLineUsersHttpAdapter().cards(100002333, { kind: 'world_card', source: 'purchased' }, { p: 1, pageSize: 20 });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/users/100002333/cards', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/users/100002333/cards', {
       query: { p: 1, pageSize: 20, kind: 'world_card', source: 'purchased' },
     });
     expect(r.success && r.data.items[0]?.market).toBeNull();

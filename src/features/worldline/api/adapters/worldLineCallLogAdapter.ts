@@ -4,7 +4,7 @@ import type { AppResult } from '@/shared/api/httpTypes';
 
 import { logRowSchema, pageSchema, type CallLogQuery, type LogRow } from '../../model/metering.types';
 
-const BASE = '/worldline/api/admin/calls';
+const BASE = '/worldline/admin/calls';
 
 const logRowPageSchema = pageSchema(logRowSchema);
 

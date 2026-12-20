@@ -14,7 +14,7 @@ const reversalOutcomesSchema = z.array(turnReversalOutcomeSchema);
 
 export class WorldLineBillingHttpAdapter implements WorldLineBillingPort {
   async reverse(input: ReverseTurnsInput): Promise<AppResult<TurnReversalOutcome[]>> {
-    const res = await requestWorldLine<unknown>('/worldline/api/admin/billing/reverse', { method: 'POST', body: input });
+    const res = await requestWorldLine<unknown>('/worldline/admin/billing/reverse', { method: 'POST', body: input });
     return parseWorldLine(reversalOutcomesSchema, res, '驳回');
   }
 }

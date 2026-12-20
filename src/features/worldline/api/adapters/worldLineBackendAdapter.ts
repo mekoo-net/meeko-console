@@ -7,7 +7,7 @@ import type { WorldLineBackendPort } from '@/features/worldline/services/ports/w
 import { requestWorldLine } from '@/features/worldline/api/http';
 import { fail, ok, type AppResult } from '@/shared/api/httpTypes';
 
-const ISSUE_PATH = '/worldline/api/admin/backends';
+const ISSUE_PATH = '/worldline/admin/backends';
 
 function parseIssued(value: unknown): AppResult<IssuedBackendCredentials> {
   const r = issuedBackendCredentialsSchema.safeParse(value);

@@ -32,7 +32,7 @@ import {
 } from '../../model/market.types';
 import { pageSchema } from '../../model/metering.types';
 
-const BASE = '/worldline/api/admin/market';
+const BASE = '/worldline/admin/market';
 
 const itemPageSchema = pageSchema(marketItemRowSchema);
 const orderPageSchema = pageSchema(marketOrderRowSchema);

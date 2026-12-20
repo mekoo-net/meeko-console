@@ -15,7 +15,7 @@ import {
   type UserQuery,
 } from '../../model/users.types';
 
-const BASE = '/worldline/api/admin/users';
+const BASE = '/worldline/admin/users';
 
 const userPageSchema = pageSchema(worldLineUserSchema);
 const cardPageSchema = pageSchema(userCardRowSchema);

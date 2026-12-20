@@ -123,7 +123,7 @@ describe('worldline content adapters', () => {
       ok({ items: [wireWorld(), wireWorld({ id: 'x', deletedAt: 1761800000000, lastActiveAt: null })], total: 2, page: 1, pageSize: 20 }),
     );
     const r = await new WorldLineContentHttpAdapter().worlds({ accountUid: 100002333, state: 'all' }, FIRST_PAGE);
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/worlds', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/worlds', {
       query: { p: 1, pageSize: 20, accountUid: 100002333, state: 'all' },
     });
     if (!r.success) throw new Error(r.error.message);
@@ -135,7 +135,7 @@ describe('worldline content adapters', () => {
   it('reads a world detail with its embedded documents, keeping unknown document keys', async () => {
     request.mockResolvedValueOnce(ok(wireDetail()));
     const r = await new WorldLineContentHttpAdapter().world(WORLD);
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/accounts/100002333/worlds/${WORLD_ID}`);
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/accounts/100002333/worlds/${WORLD_ID}`);
     if (!r.success) throw new Error(r.error.message);
     const d = r.data;
     expect(d.settings.preset.systemPrompt).toBe('你是雾港世界的叙述者。');
@@ -215,7 +215,7 @@ describe('worldline content adapters', () => {
       }),
     );
     const r = await new WorldLineContentHttpAdapter().messages(DM, FIRST_PAGE);
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/accounts/100002333/sessions/${DM_ID}/messages`, {
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/accounts/100002333/sessions/${DM_ID}/messages`, {
       query: { p: 1, pageSize: 20 },
     });
     if (!r.success) throw new Error(r.error.message);
@@ -228,7 +228,7 @@ describe('worldline content adapters', () => {
   it('clears a session with POST and reads the affected count', async () => {
     request.mockResolvedValueOnce(ok({ affected: 46 }));
     const r = await new WorldLineContentHttpAdapter().clearSession(DM);
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/accounts/100002333/sessions/${DM_ID}/clear`, { method: 'POST' });
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/accounts/100002333/sessions/${DM_ID}/clear`, { method: 'POST' });
     expect(r).toEqual(ok({ affected: 46 }));
   });
 
@@ -267,7 +267,7 @@ describe('worldline content adapters', () => {
 
     const adapter = new WorldLineContentHttpAdapter();
     const market = await adapter.persona(10000008);
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/personas/10000008');
+    expect(request).toHaveBeenCalledWith('/worldline/admin/personas/10000008');
     expect(market.success && market.data.content).toEqual({
       kind: 'market',
       cardId: '0193f5a0-7c1e-7d2a-9b3c-4e5f60718293',

@@ -4,7 +4,7 @@ import { ok, type AppResult } from '@/shared/api/httpTypes';
 
 import type { WorldLineUsageStats, WorldLineUsageStatsFilter } from '../../model/usageStats.types';
 
-const BASE = '/worldline/api/admin/usage/stats';
+const BASE = '/worldline/admin/usage/stats';
 
 function num(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0;

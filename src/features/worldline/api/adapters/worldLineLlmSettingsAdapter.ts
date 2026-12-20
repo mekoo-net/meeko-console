@@ -10,7 +10,7 @@ import type { WorldLineLlmSettingsPort } from '@/features/worldline/services/por
 import { fail, ok, type AppResult } from '@/shared/api/httpTypes';
 import { asEpochMillis } from '@/shared/lib/epoch';
 
-const BASE = '/worldline/api/admin/settings/llm';
+const BASE = '/worldline/admin/settings/llm';
 
 function mapPipelineWire(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;

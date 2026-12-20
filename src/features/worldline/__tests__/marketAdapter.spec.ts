@@ -53,7 +53,7 @@ describe('WorldLineMarketHttpAdapter', () => {
       { kind: 'character_card', creatorUid: 100004120, state: 'unlisted' },
       { p: 1, pageSize: 20 },
     );
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/market/items', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/market/items', {
       query: { p: 1, pageSize: 20, kind: 'character_card', creatorUid: 100004120, state: 'unlisted' },
     });
     expect(r.success && r.data.items[0]?.price).toEqual({ amount: 9.9, currency: 'CNY' });
@@ -74,7 +74,7 @@ describe('WorldLineMarketHttpAdapter', () => {
       }),
     );
     const r = await new WorldLineMarketHttpAdapter().item(ITEM_ID);
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/market/items/${ITEM_ID}`);
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/market/items/${ITEM_ID}`);
     expect(r.success && r.data.item.takedown?.reason).toBe('侵权');
     expect(r.success && r.data.onSale.kind === 'character_card' && r.data.onSale.preset.systemPrompt).toBe('你是沈惟行。');
   });
@@ -109,7 +109,7 @@ describe('WorldLineMarketHttpAdapter', () => {
   it('takes an item down with a reason and gets the changed row back', async () => {
     request.mockResolvedValueOnce(ok(wireItem({ state: 'unlisted', takedown: { reason: '侵权', staffUid: 1, atUtc: 1 } })));
     const r = await new WorldLineMarketHttpAdapter().takeDown(ITEM_ID, '侵权');
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/market/items/${ITEM_ID}/takedown`, {
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/market/items/${ITEM_ID}/takedown`, {
       method: 'POST',
       body: { reason: '侵权' },
     });
@@ -119,12 +119,12 @@ describe('WorldLineMarketHttpAdapter', () => {
   it('deletes an unlisted item without a reason and undeletes it back to unlisted', async () => {
     request.mockResolvedValueOnce(ok(wireItem({ state: 'deleted' })));
     const deleted = await new WorldLineMarketHttpAdapter().deleteItem(ITEM_ID);
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/market/items/${ITEM_ID}/delete`, { method: 'POST' });
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/market/items/${ITEM_ID}/delete`, { method: 'POST' });
     expect(deleted.success && deleted.data.state).toBe('deleted');
 
     request.mockResolvedValueOnce(ok(wireItem({ state: 'unlisted' })));
     const back = await new WorldLineMarketHttpAdapter().undelete(ITEM_ID);
-    expect(request).toHaveBeenLastCalledWith(`/worldline/api/admin/market/items/${ITEM_ID}/undelete`, { method: 'POST' });
+    expect(request).toHaveBeenLastCalledWith(`/worldline/admin/market/items/${ITEM_ID}/undelete`, { method: 'POST' });
     expect(back.success && back.data.state).toBe('unlisted');
   });
 
@@ -151,7 +151,7 @@ describe('WorldLineMarketHttpAdapter', () => {
       }),
     );
     const r = await new WorldLineMarketHttpAdapter().orders({ buyerUid: 100004120, kind: 'world_card' }, { p: 1, pageSize: 20 });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/market/orders', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/market/orders', {
       query: { p: 1, pageSize: 20, buyerUid: 100004120, kind: 'world_card' },
     });
     expect(r.success && r.data.items[0]?.serialNo).toBe('MO20261031000000002');
@@ -182,7 +182,7 @@ describe('WorldLineMarketHttpAdapter', () => {
       }),
     );
     const r = await new WorldLineMarketHttpAdapter().order('0193f5a0-0000-7000-8000-000000000001');
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/market/orders/0193f5a0-0000-7000-8000-000000000001');
+    expect(request).toHaveBeenCalledWith('/worldline/admin/market/orders/0193f5a0-0000-7000-8000-000000000001');
     expect(r.success && r.data.settlement?.platformAmount).toBe(2.97);
     expect(r.success && r.data.billSerialNo).toBe('BL20261031000000007');
   });
@@ -203,7 +203,7 @@ describe('WorldLineMarketHttpAdapter', () => {
       }),
     );
     const r = await new WorldLineMarketHttpAdapter().rejectWithdrawal('0193f5a0-0000-7000-8000-0000000000aa', '收款人对不上');
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/market/withdrawals/0193f5a0-0000-7000-8000-0000000000aa/reject', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/market/withdrawals/0193f5a0-0000-7000-8000-0000000000aa/reject', {
       method: 'POST',
       body: { reason: '收款人对不上' },
     });
@@ -214,7 +214,7 @@ describe('WorldLineMarketHttpAdapter', () => {
   it('narrows reviews to one buyer and one sentiment', async () => {
     request.mockResolvedValueOnce(ok({ items: [], total: 0, page: 1, pageSize: 20 }));
     await new WorldLineMarketHttpAdapter().reviews(ITEM_ID, { accountUid: 100004120, sentiment: 'bad' }, { p: 1, pageSize: 20 });
-    expect(request).toHaveBeenCalledWith(`/worldline/api/admin/market/items/${ITEM_ID}/reviews`, {
+    expect(request).toHaveBeenCalledWith(`/worldline/admin/market/items/${ITEM_ID}/reviews`, {
       query: { p: 1, pageSize: 20, accountUid: 100004120, sentiment: 'bad' },
     });
   });
@@ -239,7 +239,7 @@ describe('WorldLineMarketHttpAdapter', () => {
       }),
     );
     const r = await new WorldLineMarketHttpAdapter().sellerTxns(100004120, { p: 1, pageSize: 20 });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/market/sellers/100004120/txns', { query: { p: 1, pageSize: 20 } });
+    expect(request).toHaveBeenCalledWith('/worldline/admin/market/sellers/100004120/txns', { query: { p: 1, pageSize: 20 } });
     expect(r.success && r.data.items[0]?.balanceAfter.available).toBe(1.4);
   });
 });

@@ -31,7 +31,7 @@ import {
 } from '../../model/content.types';
 import { pageSchema } from '../../model/metering.types';
 
-const BASE = '/worldline/api/admin';
+const BASE = '/worldline/admin';
 
 const worldPageSchema = pageSchema(worldRowSchema);
 const chroniclePageSchema = pageSchema(chronicleEntrySchema);

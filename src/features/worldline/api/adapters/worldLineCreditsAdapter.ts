@@ -20,7 +20,7 @@ import {
   type CreditRateUpsert,
 } from '../../model/credits.types';
 
-const BASE = '/worldline/api/admin/credits';
+const BASE = '/worldline/admin/credits';
 
 const doneSchema = z.literal(true);
 const packsSchema = z.array(creditPackSchema);

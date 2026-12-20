@@ -81,7 +81,7 @@ describe('worldline metering adapters', () => {
       page: 2,
       pageSize: 20,
     });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/calls', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/calls', {
       query: expect.objectContaining({ p: 2, pageSize: 20, fromUtc: 1, toUtc: 2, billed: false, model: 'opus' }),
     });
     if (!r.success) throw new Error(r.error.message);
@@ -128,7 +128,7 @@ describe('worldline metering adapters', () => {
     const reversedBill = { ...(wireCall().bill as object), status: 'reversed', reversible: false, reversal };
     request.mockResolvedValueOnce(ok({ items: [wireCall({ bill: reversedBill })], total: 1, page: 1, pageSize: 20 }));
     const r = await new WorldLineCallLogHttpAdapter().list({ fromUtc: 1, toUtc: 2, traceId: 'd270f7a1', page: 1, pageSize: 20 });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/calls', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/calls', {
       query: expect.objectContaining({ traceId: 'd270f7a1' }),
     });
     if (!r.success) throw new Error(r.error.message);
@@ -183,7 +183,7 @@ describe('worldline metering adapters', () => {
       ]),
     );
     const r = await new WorldLineBillingHttpAdapter().reverse({ ids: [52300626, 52300627], reasonCode: 'metering_error' });
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/billing/reverse', {
+    expect(request).toHaveBeenCalledWith('/worldline/admin/billing/reverse', {
       method: 'POST',
       body: { ids: [52300626, 52300627], reasonCode: 'metering_error' },
     });
@@ -217,7 +217,7 @@ describe('worldline metering adapters', () => {
       }),
     );
     const board = await new WorldLineCreditsHttpAdapter().rates();
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/credits/rates');
+    expect(request).toHaveBeenCalledWith('/worldline/admin/credits/rates');
     if (!board.success) throw new Error(board.error.message);
     expect(board.data.default?.modelName).toBe('*');
     expect(board.data.models[1]?.rate).toBeNull();
@@ -225,7 +225,7 @@ describe('worldline metering adapters', () => {
     request.mockResolvedValueOnce(ok(rate));
     const input = { vendorKey: 'kiro', modelName: 'claude-opus-5.5', price: rate.price } as never;
     await new WorldLineCreditsHttpAdapter().saveRate(input);
-    expect(request).toHaveBeenLastCalledWith('/worldline/api/admin/credits/rates', { method: 'PUT', body: input });
+    expect(request).toHaveBeenLastCalledWith('/worldline/admin/credits/rates', { method: 'PUT', body: input });
   });
 
   it('reads a credit account with its ledger in snake_case kinds', async () => {
@@ -252,7 +252,7 @@ describe('worldline metering adapters', () => {
       }),
     );
     const r = await new WorldLineCreditsHttpAdapter().account(100000123, 1, 20);
-    expect(request).toHaveBeenCalledWith('/worldline/api/admin/credits/accounts/100000123', { query: { p: 1, pageSize: 20 } });
+    expect(request).toHaveBeenCalledWith('/worldline/admin/credits/accounts/100000123', { query: { p: 1, pageSize: 20 } });
     if (!r.success) throw new Error(r.error.message);
     expect(r.data.txns.items[0]?.kind).toBe('charge');
     expect(r.data.balance.held).toBe(3.77);
