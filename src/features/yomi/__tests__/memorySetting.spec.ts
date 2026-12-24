@@ -24,8 +24,7 @@ const wire = {
 const saved = memorySettingSchema.parse(wire);
 
 function input(patch: Partial<UpdateMemorySettingInput> = {}): UpdateMemorySettingInput {
-  const { hasEmbeddingApiKey: _has, updatedAtUtc: _at, ...rest } = saved;
-  return { ...rest, embeddingApiKey: null, ...patch };
+  return { ...saved, embeddingApiKey: null, ...patch };
 }
 
 describe('演练场记忆的设置', () => {
