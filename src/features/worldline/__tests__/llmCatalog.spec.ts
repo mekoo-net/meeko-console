@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  entryMatches,
   groupCatalog,
   splitModelId,
   unfitReason,
@@ -72,13 +71,5 @@ describe('llmCatalog', () => {
     expect(unfitReason('vision', OPUS)).toBe('目录未标记识图能力');
     expect(unfitReason('vision', GEMINI)).toBeNull();
     expect(unfitReason('ranking', OPUS)).toBe('不是重排模型');
-  });
-
-  it('search matches the channel or the model name', () => {
-    const kiro = channel(groupCatalog(CATALOG, 'chat'), 'kiro');
-    const entry = kiro.entries[0]!;
-    expect(entryMatches(kiro, entry, 'KIRO')).toBe(true);
-    expect(entryMatches(kiro, entry, 'opus')).toBe(true);
-    expect(entryMatches(kiro, entry, 'gemini')).toBe(false);
   });
 });

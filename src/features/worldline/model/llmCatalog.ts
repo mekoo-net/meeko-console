@@ -124,9 +124,3 @@ export function groupCatalog(
     return a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' });
   });
 }
-
-export function entryMatches(channel: CatalogChannel, entry: CatalogEntry, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return channel.id.toLowerCase().includes(q) || entry.name.toLowerCase().includes(q);
-}
