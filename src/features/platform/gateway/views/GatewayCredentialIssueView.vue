@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 平台设置：给外部业务网关签发 RPC 凭据。Yomi / Tavern / Jastalk 共用这一页。
+ * 平台设置：给外部业务网关签发 RPC 凭据。Yomi / WorldLine / Jastalk 共用这一页。
  */
 import { computed, ref } from 'vue';
 
@@ -10,19 +10,19 @@ import GatewayCredentialIssuePanel from '@/features/platform/gateway/components/
 import type { IssueBackendInput } from '@/features/platform/gateway/model/backend.types';
 import { rememberIssuedGateway } from '@/features/platform/gateway/model/issuedGatewayCredentials';
 import { GATEWAY_PRODUCTS, gatewayProductById, type GatewayProductId } from '@/features/platform/gateway/model/products';
-import { getTavernBackendPort } from '@/features/tavern/services';
+import { getWorldLineBackendPort } from '@/features/worldline/services';
 
 const productId = ref<GatewayProductId>('yomi');
 const product = computed(() => gatewayProductById(productId.value));
 
 async function issue(input: IssueBackendInput) {
   const p = product.value;
-  // Tavern、Jastalk 的凭据是自带签名的，后端不存、也不收名字；名字只留在本控制台这次会话的清单里
+  // WorldLine、Jastalk 的凭据是自带签名的，后端不存、也不收名字；名字只留在本控制台这次会话的清单里
   const r =
     p.id === 'yomi'
       ? await getYomiBackendPort().issue(input)
-      : p.id === 'tavern'
-        ? await getTavernBackendPort().issue({ name: input.name })
+      : p.id === 'worldline'
+        ? await getWorldLineBackendPort().issue({ name: input.name })
         : await getJastalkBackendPort().issue();
   if (r.success) {
     rememberIssuedGateway({

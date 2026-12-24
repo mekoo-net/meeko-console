@@ -8,7 +8,7 @@ import type { PageQuery, Paged } from '../model/jastalk.types';
 /**
  * 服务端分页的列表：翻页、换页大小就重拉；`filter` 变了回第 1 页再拉。
  * 只认最后一次请求的回包，慢的旧请求回来不会盖掉新的；失败弹错误、留着上一页。首屏由调用方 `load()`。
- * （和 Tavern 分区里的同名函数一个写法；各分区各带一份，不互相引用。）
+ * （和 WorldLine 分区里的同名函数一个写法；各分区各带一份，不互相引用。）
  */
 export function usePagedList<T>(fetch: (page: PageQuery) => Promise<AppResult<Paged<T>>>, filter?: WatchSource) {
   const items = shallowRef<T[]>([]);

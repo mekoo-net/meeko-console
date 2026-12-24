@@ -55,7 +55,7 @@ const purposeOptions = [
 const productOptions = [
   { value: '', label: '全部产品' },
   { value: 'platform', label: '平台' },
-  { value: 'tavern', label: 'Tavern' },
+  { value: 'worldline', label: 'WorldLine' },
 ];
 
 const mimeOptions = [

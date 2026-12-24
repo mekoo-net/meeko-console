@@ -89,7 +89,7 @@ export const PURPOSE_LABELS: Record<string, string> = {
 
 export const PRODUCT_LABELS: Record<string, string> = {
   platform: '平台',
-  tavern: 'Tavern',
+  worldline: 'WorldLine',
 };
 
 export function purposeLabel(purpose: string): string {
