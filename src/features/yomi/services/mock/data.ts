@@ -884,7 +884,6 @@ function seedLogs(providers: Provider[]): LogEntry[] {
       createAt: occurred.getTime(),
       account: {
         uid: accountUid,
-        iamUid: SEED_IAM_USERS[i % SEED_IAM_USERS.length]!,
         displayName: accountContact.displayName,
         email: accountContact.email,
         phone: accountContact.phone,
@@ -977,7 +976,6 @@ function seedLogs(providers: Provider[]): LogEntry[] {
       createAt: occurred.getTime(),
       account: {
         uid: creditAccount,
-        iamUid: SEED_IAM_USERS[0]!,
         displayName: creditContact.displayName,
         email: creditContact.email,
         phone: creditContact.phone,

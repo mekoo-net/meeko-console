@@ -23,7 +23,7 @@ function wireRow(overrides: Record<string, unknown> = {}): Record<string, unknow
     id: '901234567890123456',
     traceId: '0198f2c4d1b74a0e9f31c2a55d7e8b04',
     createAt: 1754178000000,
-    account: { uid: '100000001', iamUid: null },
+    account: { uid: '100000001' },
     token: null,
     modelName: 'yomi-gpt-4o',
     vendorKey: 'openai',

@@ -341,10 +341,6 @@ const creditTokenGroups = computed<CreditTokenGroup[] | null>(() => {
         <span class="label">令牌</span>
         <span class="mono">{{ log.token.id }}</span>
       </div>
-      <div class="log-detail__row">
-        <span class="label">IAM</span>
-        <span class="mono">{{ log.account.iamUid ?? '—' }}</span>
-      </div>
 
       <el-divider />
 
