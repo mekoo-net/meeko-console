@@ -39,7 +39,7 @@ function shaHex(seed: number): string {
 
 function buildMockObjects(backendId: string, backendName: string): MockObjectBundle[] {
   const purposes = ['avatar', 'persona-avatar', 'chat-image', 'chat-video'] as const;
-  const products = ['platform', 'tavern'] as const;
+  const products = ['platform', 'worldline'] as const;
   const bundles: MockObjectBundle[] = [];
 
   for (let i = 0; i < 36; i++) {
@@ -95,7 +95,7 @@ function buildMockObjects(backendId: string, backendName: string): MockObjectBun
       refs.push({
         id: genRefId(),
         accountUid: '10002',
-        product: 'tavern',
+        product: 'worldline',
         purpose: 'chat-image',
         refKey: 'msg-shared-001',
         status: 'committed',
@@ -105,7 +105,7 @@ function buildMockObjects(backendId: string, backendName: string): MockObjectBun
       });
       item.activeRefCount = 2;
       item.totalRefCount = 2;
-      item.products = ['platform', 'tavern'];
+      item.products = ['platform', 'worldline'];
       item.purposes = ['avatar', 'chat-image'];
     }
 
@@ -113,7 +113,7 @@ function buildMockObjects(backendId: string, backendName: string): MockObjectBun
       refs.push({
         id: genRefId(),
         accountUid: '10003',
-        product: 'tavern',
+        product: 'worldline',
         purpose: 'chat-image',
         refKey: 'msg-dedup-005',
         status: 'released',

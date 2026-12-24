@@ -38,9 +38,9 @@ interface Props {
   catalogBillingType?: BillingType | null;
   /** 模型定价自定义：同类计量可切换。价格表不要开。 */
   allowBillingType?: boolean;
-  /** 价格表美元；自定义有效价人民币；Tavern 积分价目传 `CREDIT`。 */
+  /** 价格表美元；自定义有效价人民币；WorldLine 积分价目传 `CREDIT`。 */
   currency?: string;
-  /** 指定可选的计量方式，覆盖按模型种类推的那一套（Tavern 积分价目不收上游积分计价）。 */
+  /** 指定可选的计量方式，覆盖按模型种类推的那一套（WorldLine 积分价目不收上游积分计价）。 */
   billingTypes?: readonly BillingType[];
 }
 

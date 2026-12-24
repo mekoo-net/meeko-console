@@ -7,7 +7,7 @@ import { epochMillisNullableSchema, epochMillisSchema } from '@/shared/lib/epoch
  * 积分是 Jastalk 自己的账，和平台钱包分开：用户拿钱包里的钱兑换积分（1 元 = 100 积分），每次调用按用量扣，两位小数。
  */
 
-/** 分页：`p` 从 1 起（和 Yomi、Tavern 的管理列表一样）。 */
+/** 分页：`p` 从 1 起（和 Yomi、WorldLine 的管理列表一样）。 */
 export type PageQuery = { p: number; pageSize: number };
 
 export const pointBalanceSchema = z.object({
