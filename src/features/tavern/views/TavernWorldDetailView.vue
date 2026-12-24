@@ -7,8 +7,8 @@
  *  - 会话（含成员私聊）在抽屉里看消息和记忆；抽屉里删了、清了、遗忘了，回来重读世界，计数跟着变
  */
 import { computed, onMounted, ref, watch, type Component } from 'vue';
+import { useRouter } from 'vue-router';
 
-import StatusTag from '@/shared/ui/StatusTag.vue';
 import { formatDate, formatDateTime, fromNow } from '@/shared/lib/date';
 import type { AppError } from '@/shared/api/httpTypes';
 
@@ -23,7 +23,7 @@ import WorldSessionsPane from '../components/content/WorldSessionsPane.vue';
 import WorldSettingsPane from '../components/content/WorldSettingsPane.vue';
 import CopyableId from '../components/metering/CopyableId.vue';
 import { deleteWorld } from '../composables/contentActions';
-import { LifecycleStateLabel, LifecycleStateTone, type WorldDetail, type WorldKey } from '../model/content.types';
+import type { WorldDetail, WorldKey } from '../model/content.types';
 import { accountName, initialOf } from '../model/contentFormat';
 import { getTavernContentPort } from '../services';
 
@@ -31,6 +31,7 @@ import { getTavernContentPort } from '../services';
 const props = defineProps<{ accountUid: number; worldId: string }>();
 
 const port = getTavernContentPort();
+const router = useRouter();
 
 const key = computed<WorldKey>(() => ({ accountUid: props.accountUid, worldId: props.worldId }));
 
@@ -58,8 +59,9 @@ async function load(): Promise<void> {
   }
 }
 
+/** 删了就查不到了，留在这页重读只会报不存在，所以回这个用户的世界线列表。 */
 async function removeWorld(): Promise<void> {
-  if (world.value && (await deleteWorld(world.value))) await load();
+  if (world.value && (await deleteWorld(world.value))) await router.push(userWorlds.value);
 }
 
 // ─── 会话抽屉 ────────────────────────────────────────────
@@ -145,11 +147,6 @@ onMounted(() => void load());
         <div class="world-head__info">
           <div class="world-head__title">
             <h1>{{ title }}</h1>
-            <StatusTag
-              v-if="world?.deletedAt != null"
-              :label="LifecycleStateLabel.deleted"
-              :tone="LifecycleStateTone.deleted"
-            />
           </div>
           <div class="world-head__meta">
             <span class="meta">
@@ -180,15 +177,11 @@ onMounted(() => void load());
                 class="meta"
                 :title="formatDateTime(world.lastActiveAt, 'YYYY-MM-DD HH:mm:ss')"
               >最近活跃 {{ fromNow(world.lastActiveAt) }}</span>
-              <span
-                v-if="world.deletedAt != null"
-                class="meta"
-              >删除于 {{ formatDateTime(world.deletedAt) }}</span>
             </template>
           </div>
         </div>
         <div
-          v-if="world && world.deletedAt == null"
+          v-if="world"
           class="world-head__actions"
         >
           <el-button

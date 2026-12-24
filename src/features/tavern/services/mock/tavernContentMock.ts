@@ -1,5 +1,5 @@
 /**
- * 内容管理 Mock：两个账户、三个世界（一个已删）、五张角色卡（一张已删）。
+ * 内容管理 Mock：两个账户、两个世界、四张角色卡。
  * 雾港谜案是满配的：世界书分组 + 设定、规则书两个变量一条规则、运行态、纪事、心理节拍，
  * 场景频道里有一条几个人轮流说、带心声的角色消息；天州市·冬什么都还没有，看空态。
  *
@@ -20,7 +20,6 @@ import {
   type CardContent,
   type ChronicleEntry,
   type ContentQuery,
-  type LifecycleState,
   type MemoryItem,
   type MessageContent,
   type MessageRole,
@@ -77,7 +76,6 @@ interface MockPersona {
   content: CardContent;
   createdAt: number;
   updatedAt: number;
-  deletedAt: number | null;
 }
 
 const personas: MockPersona[] = [
@@ -95,7 +93,6 @@ const personas: MockPersona[] = [
     content: { kind: 'market', cardId: mockUuid(801), version: 3 },
     createdAt: NOW - 42 * DAY,
     updatedAt: NOW - 2 * DAY,
-    deletedAt: null,
   },
   {
     id: 10000009,
@@ -108,7 +105,6 @@ const personas: MockPersona[] = [
     content: { kind: 'market', cardId: mockUuid(802), version: null },
     createdAt: NOW - 40 * DAY,
     updatedAt: NOW - 6 * DAY,
-    deletedAt: null,
   },
   {
     id: 10000010,
@@ -141,7 +137,6 @@ const personas: MockPersona[] = [
     },
     createdAt: NOW - 39 * DAY,
     updatedAt: NOW - 20 * DAY,
-    deletedAt: null,
   },
   {
     id: 10000011,
@@ -159,20 +154,6 @@ const personas: MockPersona[] = [
     },
     createdAt: NOW - 30 * DAY,
     updatedAt: NOW - 9 * DAY,
-    deletedAt: null,
-  },
-  {
-    id: 10000012,
-    account: PLAYER_0123,
-    name: '测试角色',
-    avatar: null,
-    tagline: null,
-    tags: [],
-    greetings: [],
-    content: { kind: 'imported', presets: [], extraDescriptions: [], worldBook: [] },
-    createdAt: NOW - 28 * DAY,
-    updatedAt: NOW - 27 * DAY,
-    deletedAt: NOW - 27 * DAY,
   },
 ];
 
@@ -198,7 +179,6 @@ interface MockSession {
   title: string | null;
   personaId: number | null;
   createdAt: number;
-  deletedAt: number | null;
   summary: { text: string; coveredUntilSeq: number; updatedAt: number } | null;
   stateCard: Record<string, unknown> | null;
 }
@@ -209,7 +189,6 @@ interface MockWorld {
   title: string;
   createdAt: number;
   updatedAt: number;
-  deletedAt: number | null;
   settings: WorldSettings;
   worldBook: { version: number; document: z.input<typeof worldBookDocumentSchema>; updatedAt: number } | null;
   rulebook: { version: number; document: z.input<typeof rulebookDocumentSchema>; updatedAt: number } | null;
@@ -220,7 +199,6 @@ interface MockWorld {
 
 const FOG_ID = 'b3c1f0a2-6d4e-4f7a-9c21-5e8d7a6b4c10';
 const WINTER_ID = '7c1e0d52-1a2b-4c3d-8e9f-0a1b2c3d4e5f';
-const OLD_ID = '2a9d6c13-0b7e-4f58-8a3d-91c4e2f7b605';
 
 const S = {
   dmShen: '23c97d30-c8a6-4920-bd78-4c244bac6328',
@@ -232,7 +210,6 @@ const S = {
   group: '9a3c5e70-2b8d-4f16-a7e9-5d0b3c1f8a62',
   winterDm: '61e0d8b3-4f2a-4c79-b8e5-2d7a9f1c0e43',
   winterDirector: '0f7b4d26-8e1c-4a35-9d6f-b2e8c5a1d790',
-  oldDm: 'd5c2a8e1-3b9f-4e60-a4d7-8f1b6e0c3a95',
 };
 
 const fog: MockWorld = {
@@ -241,7 +218,6 @@ const fog: MockWorld = {
   title: '雾港谜案',
   createdAt: NOW - 38 * DAY,
   updatedAt: NOW - 3 * HOUR,
-  deletedAt: null,
   settings: {
     preset: {
       systemPrompt:
@@ -372,7 +348,6 @@ const fog: MockWorld = {
       title: null,
       personaId: 10000008,
       createdAt: NOW - 38 * DAY,
-      deletedAt: null,
       summary: {
         text: '林夏在三号码头捡到一张被改过的货单，交给了沈惟行。沈惟行认出上面的笔迹和二十年前仓库的账本一样，但没说出来。两人约好周五夜里去码头蹲守。',
         coveredUntilSeq: 30,
@@ -393,7 +368,6 @@ const fog: MockWorld = {
       title: null,
       personaId: 10000009,
       createdAt: NOW - 37 * DAY,
-      deletedAt: null,
       summary: null,
       stateCard: { 关系: '熟客', 当前地点: '苏记茶馆' },
     },
@@ -403,19 +377,17 @@ const fog: MockWorld = {
       title: null,
       personaId: 10000010,
       createdAt: NOW - 37 * DAY,
-      deletedAt: null,
       summary: null,
       stateCard: null,
     },
-    { id: S.news, kind: 'world', title: '雾港晨报', personaId: null, createdAt: NOW - 38 * DAY, deletedAt: null, summary: null, stateCard: null },
-    { id: S.director, kind: 'system', title: '导演席', personaId: null, createdAt: NOW - 38 * DAY, deletedAt: null, summary: null, stateCard: null },
+    { id: S.news, kind: 'world', title: '雾港晨报', personaId: null, createdAt: NOW - 38 * DAY, summary: null, stateCard: null },
+    { id: S.director, kind: 'system', title: '导演席', personaId: null, createdAt: NOW - 38 * DAY, summary: null, stateCard: null },
     {
       id: S.scene,
       kind: 'scene',
       title: '码头 · 苏记茶馆',
       personaId: null,
       createdAt: NOW - 20 * DAY,
-      deletedAt: null,
       summary: {
         text: '雨夜，茶馆里只剩林夏、沈惟行和苏晚。苏晚提到海燕号时手抖了一下。',
         coveredUntilSeq: 4,
@@ -429,7 +401,6 @@ const fog: MockWorld = {
       title: '蹲守小组',
       personaId: null,
       createdAt: NOW - 15 * DAY,
-      deletedAt: NOW - 10 * DAY,
       summary: null,
       stateCard: null,
     },
@@ -468,42 +439,18 @@ const winter: MockWorld = {
   title: '天州市·冬',
   createdAt: NOW - 6 * DAY,
   updatedAt: NOW - 6 * DAY,
-  deletedAt: null,
   settings: { preset: { style: 'slice-of-life' }, completion: null, pipelineModels: null },
   worldBook: null,
   rulebook: null,
   members: [{ personaId: 10000008, displayOrder: 0, joinedAt: NOW - 6 * DAY, leftAt: null, dmSessionId: S.winterDm }],
   sessions: [
-    { id: S.winterDm, kind: 'dm', title: null, personaId: 10000008, createdAt: NOW - 6 * DAY, deletedAt: null, summary: null, stateCard: null },
-    { id: S.winterDirector, kind: 'system', title: '导演席', personaId: null, createdAt: NOW - 6 * DAY, deletedAt: null, summary: null, stateCard: null },
+    { id: S.winterDm, kind: 'dm', title: null, personaId: 10000008, createdAt: NOW - 6 * DAY, summary: null, stateCard: null },
+    { id: S.winterDirector, kind: 'system', title: '导演席', personaId: null, createdAt: NOW - 6 * DAY, summary: null, stateCard: null },
   ],
   runtime: null,
 };
 
-const old: MockWorld = {
-  id: OLD_ID,
-  account: PLAYER_0123,
-  title: '旧版测试世界',
-  createdAt: NOW - 30 * DAY,
-  updatedAt: NOW - 9 * DAY,
-  deletedAt: NOW - 3 * DAY,
-  settings: { preset: { systemPrompt: '你是一只猫。' }, completion: { temperature: 1 }, pipelineModels: null },
-  worldBook: null,
-  rulebook: null,
-  members: [{ personaId: 10000011, displayOrder: 0, joinedAt: NOW - 30 * DAY, leftAt: null, dmSessionId: S.oldDm }],
-  sessions: [
-    { id: S.oldDm, kind: 'dm', title: null, personaId: 10000011, createdAt: NOW - 30 * DAY, deletedAt: null, summary: null, stateCard: null },
-  ],
-  runtime: {
-    overview: '一间老公寓，窗外一直在下雨。',
-    storyClockIso: '2026-06-01T15:00:00',
-    events: [],
-    places: [],
-    variables: [],
-  },
-};
-
-const worlds: MockWorld[] = [fog, winter, old];
+const worlds: MockWorld[] = [fog, winter];
 
 // ─── 消息 ────────────────────────────────────────────────
 
@@ -592,7 +539,6 @@ const SIMPLE_LINES: Record<string, Line[]> = {
   [S.group]: [USER('周五夜里十一点，码头见。'), ACTOR('沈惟行', '“别迟到。”')],
   [S.winterDm]: [USER('天州下雪了。'), ACTOR('沈惟行', '“嗯。北区的山路又要封了。”')],
   [S.winterDirector]: [],
-  [S.oldDm]: [USER('小满，今天吃什么？'), ACTOR('小满', '“喵——小鱼干。”')],
 };
 
 /** 一个频道的全部消息，seq 从 1 起、时间按序往前倒推。 */
@@ -610,7 +556,6 @@ function buildMessages(sessionId: string, lines: Line[], endAt: number, stepMs: 
       memory: line.role !== 'system',
       createdAt: at,
       updatedAt: at,
-      deletedAt: null,
     };
   });
 }
@@ -618,20 +563,19 @@ function buildMessages(sessionId: string, lines: Line[], endAt: number, stepMs: 
 const messages = new Map<string, MessageRow[]>();
 
 {
-  // 私聊够长才能翻页；最后一条还在生成，倒数第三条失败过，第 30 条被玩家删了，第 12 条是图。
+  // 私聊够长才能翻页；最后一条还在生成，倒数第三条失败过，第 30 条被玩家删了所以序号缺一个，第 12 条是图。
   const dm = buildMessages(S.dmShen, dmLines(46), NOW - 3 * HOUR, 9 * MINUTE);
   dm[45]!.status = 'streaming';
   dm[45]!.memory = false;
   dm[43]!.status = 'failed';
   dm[43]!.memory = false;
-  dm[29]!.deletedAt = NOW - 2 * DAY;
-  dm[29]!.memory = false;
   dm[11]!.content = {
     kind: 'image',
     image: { storageKey: 'tavern/u100002333/img/2026/03/dock-night.webp', width: 1280, height: null, mime: 'image/webp' },
     storyAt: null,
   };
   for (const m of dm.slice(38)) m.memory = false;
+  dm.splice(29, 1);
   messages.set(S.dmShen, dm);
   messages.set(S.scene, buildMessages(S.scene, SCENE_LINES, NOW - 4 * HOUR, 3 * MINUTE));
   for (const [id, lines] of Object.entries(SIMPLE_LINES)) {
@@ -641,10 +585,6 @@ const messages = new Map<string, MessageRow[]>();
 
 function sessionMessages(sessionId: string): MessageRow[] {
   return messages.get(sessionId) ?? [];
-}
-
-function liveMessages(sessionId: string): MessageRow[] {
-  return sessionMessages(sessionId).filter((m) => m.deletedAt == null);
 }
 
 // ─── 纪事与节拍 ──────────────────────────────────────────
@@ -718,22 +658,20 @@ const beats: Beat[] = (() => {
 // ─── 现算的行 ────────────────────────────────────────────
 
 function sessionRow(s: MockSession): SessionRow {
-  const live = liveMessages(s.id);
-  const last = live.at(-1);
+  const rows = sessionMessages(s.id);
+  const last = rows.at(-1);
   return {
     id: s.id,
     kind: s.kind,
     name: s.personaId == null ? s.title : personaRef(s.personaId).name,
-    messages: live.length,
+    messages: rows.length,
     lastActiveAt: last?.createdAt ?? s.createdAt,
     createdAt: s.createdAt,
-    deletedAt: s.deletedAt,
   };
 }
 
 function worldRow(w: MockWorld): WorldRow {
-  const sessions = w.sessions.filter((s) => s.deletedAt == null);
-  const msgs = sessions.flatMap((s) => liveMessages(s.id));
+  const msgs = w.sessions.flatMap((s) => sessionMessages(s.id));
   const lastActiveAt = msgs.length ? Math.max(...msgs.map((m) => m.createdAt)) : null;
   return {
     id: w.id,
@@ -741,13 +679,12 @@ function worldRow(w: MockWorld): WorldRow {
     title: w.title,
     stats: {
       members: w.members.filter((m) => m.leftAt == null).length,
-      sessions: sessions.length,
+      sessions: w.sessions.length,
       messages: msgs.length,
     },
     createdAt: w.createdAt,
     updatedAt: w.updatedAt,
     lastActiveAt,
-    deletedAt: w.deletedAt,
   };
 }
 
@@ -761,13 +698,7 @@ function personaRow(p: MockPersona): PersonaRow {
     source: p.content.kind,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
-    deletedAt: p.deletedAt,
   };
-}
-
-function inState(deletedAt: number | null, state: LifecycleState): boolean {
-  if (state === 'all') return true;
-  return state === 'deleted' ? deletedAt != null : deletedAt == null;
 }
 
 function findWorld({ accountUid, worldId }: WorldKey): MockWorld | undefined {
@@ -792,7 +723,7 @@ function newestPageOf<T>(rows: readonly T[], page: number, pageSize: number): It
 }
 
 function memoryItemsOf(sessionId: string): MemoryItem[] {
-  return liveMessages(sessionId)
+  return sessionMessages(sessionId)
     .filter((m) => m.memory && m.content.kind === 'text')
     .map((m) => ({
       messageId: m.id,
@@ -818,7 +749,6 @@ export class TavernContentMock implements TavernContentPort {
     const rows = worlds
       .filter((w) => query.accountUid == null || w.account.uid === query.accountUid)
       .filter((w) => !keyword || w.title.toLowerCase().includes(keyword))
-      .filter((w) => inState(w.deletedAt, query.state))
       .map(worldRow)
       .sort((a, b) => (b.lastActiveAt ?? b.createdAt) - (a.lastActiveAt ?? a.createdAt));
     return ok(pageOf(rows, page.p, page.pageSize));
@@ -866,8 +796,8 @@ export class TavernContentMock implements TavernContentPort {
     await delay();
     const w = findWorld(key);
     if (!w) return notFound('世界');
-    if (w.deletedAt != null) return fail({ code: 'conflict', message: '这个世界已经删除了。' });
-    w.deletedAt = Date.now();
+    worlds.splice(worlds.indexOf(w), 1);
+    for (const s of w.sessions) messages.delete(s.id);
     return ok({ affected: 1 });
   }
 
@@ -880,24 +810,19 @@ export class TavernContentMock implements TavernContentPort {
   async deleteMessage(key: SessionKey, messageId: string): Promise<AppResult<ActionResult>> {
     await delay();
     if (!findSession(key)) return notFound('会话');
-    const m = sessionMessages(key.sessionId).find((x) => x.id === messageId);
-    if (!m) return notFound('消息');
-    if (m.deletedAt != null) return fail({ code: 'conflict', message: '消息已经删除了。' });
-    m.deletedAt = Date.now();
-    m.memory = false;
+    const rows = sessionMessages(key.sessionId);
+    const at = rows.findIndex((x) => x.id === messageId);
+    if (at < 0) return notFound('消息');
+    rows.splice(at, 1);
     return ok({ affected: 1 });
   }
 
   async clearSession(key: SessionKey): Promise<AppResult<ActionResult>> {
     await delay();
     if (!findSession(key)) return notFound('会话');
-    const now = Date.now();
-    const live = liveMessages(key.sessionId);
-    for (const m of live) {
-      m.deletedAt = now;
-      m.memory = false;
-    }
-    return ok({ affected: live.length });
+    const affected = sessionMessages(key.sessionId).length;
+    messages.delete(key.sessionId);
+    return ok({ affected });
   }
 
   async sessionMemory(key: SessionKey): Promise<AppResult<SessionMemory>> {
@@ -933,7 +858,6 @@ export class TavernContentMock implements TavernContentPort {
     const rows = personas
       .filter((p) => query.accountUid == null || p.account.uid === query.accountUid)
       .filter((p) => !keyword || p.name.toLowerCase().includes(keyword))
-      .filter((p) => inState(p.deletedAt, query.state))
       .map(personaRow)
       .sort((a, b) => b.updatedAt - a.updatedAt);
     return ok(pageOf(rows, page.p, page.pageSize));

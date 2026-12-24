@@ -163,14 +163,6 @@ async function forget(item: MemoryItem): Promise<void> {
         >
           {{ SessionKindLabel[current.kind] }}
         </el-tag>
-        <el-tag
-          v-if="current?.deletedAt != null"
-          size="small"
-          type="info"
-          effect="plain"
-        >
-          已删除
-        </el-tag>
         <CopyableId
           :value="sessionId"
           label="会话 ID"
@@ -196,7 +188,6 @@ async function forget(item: MemoryItem): Promise<void> {
             v-for="m in messages.items"
             :key="m.id"
             class="msg"
-            :class="{ 'msg--deleted': m.deletedAt != null }"
           >
             <div class="msg__head">
               <span class="msg__seq mono">#{{ m.seq }}</span>
@@ -230,15 +221,6 @@ async function forget(item: MemoryItem): Promise<void> {
                 {{ MessageStatusLabel[m.status] }}
               </el-tag>
               <el-tag
-                v-if="m.deletedAt != null"
-                size="small"
-                type="info"
-                effect="plain"
-                :title="`删除于 ${formatDateTime(m.deletedAt, 'YYYY-MM-DD HH:mm:ss')}`"
-              >
-                已删除
-              </el-tag>
-              <el-tag
                 v-if="m.memory"
                 size="small"
                 type="success"
@@ -248,7 +230,6 @@ async function forget(item: MemoryItem): Promise<void> {
                 记忆
               </el-tag>
               <el-button
-                v-if="m.deletedAt == null"
                 link
                 type="danger"
                 size="small"
@@ -421,20 +402,12 @@ async function forget(item: MemoryItem): Promise<void> {
     <template #footer>
       <div class="drawer-footer">
         <el-button
-          v-if="current?.deletedAt == null"
           type="danger"
           :icon="Delete"
           @click="clearSession"
         >
           清空会话
         </el-button>
-        <el-tag
-          v-else
-          type="info"
-          effect="plain"
-        >
-          会话已删除
-        </el-tag>
       </div>
     </template>
   </el-drawer>
@@ -485,10 +458,6 @@ async function forget(item: MemoryItem): Promise<void> {
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
   background: var(--el-bg-color);
-}
-
-.msg--deleted {
-  opacity: 0.55;
 }
 
 .msg__head {

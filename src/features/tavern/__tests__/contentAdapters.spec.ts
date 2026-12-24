@@ -33,7 +33,6 @@ function wireWorld(overrides: Record<string, unknown> = {}): Record<string, unkn
     createdAt: 1758600000000,
     updatedAt: 1761877649000,
     lastActiveAt: 1761877649000,
-    deletedAt: null,
     ...overrides,
   };
 }
@@ -96,7 +95,6 @@ function wireDetail(overrides: Record<string, unknown> = {}): Record<string, unk
         messages: 46,
         lastActiveAt: 1761877649000,
         createdAt: 1758600000000,
-        deletedAt: null,
       },
     ],
     runtime: {
@@ -118,18 +116,18 @@ describe('tavern content adapters', () => {
     request.mockReset();
   });
 
-  it('pages worlds with p / pageSize and the lifecycle state', async () => {
+  it('pages worlds with p / pageSize and the account', async () => {
     request.mockResolvedValueOnce(
-      ok({ items: [wireWorld(), wireWorld({ id: 'x', deletedAt: 1761800000000, lastActiveAt: null })], total: 2, page: 1, pageSize: 20 }),
+      ok({ items: [wireWorld(), wireWorld({ id: 'x', lastActiveAt: null })], total: 2, page: 1, pageSize: 20 }),
     );
-    const r = await new TavernContentHttpAdapter().worlds({ accountUid: 100002333, state: 'all' }, FIRST_PAGE);
+    const r = await new TavernContentHttpAdapter().worlds({ accountUid: 100002333 }, FIRST_PAGE);
     expect(request).toHaveBeenCalledWith('/tavern/api/admin/worlds', {
-      query: { p: 1, pageSize: 20, accountUid: 100002333, state: 'all' },
+      query: { p: 1, pageSize: 20, accountUid: 100002333 },
     });
     if (!r.success) throw new Error(r.error.message);
     expect(r.data.total).toBe(2);
     expect(r.data.items[0]?.account.displayName).toBe('林夏');
-    expect(r.data.items[1]).toMatchObject({ deletedAt: 1761800000000, lastActiveAt: null });
+    expect(r.data.items[1]?.lastActiveAt).toBeNull();
   });
 
   it('reads a world detail with its embedded documents, keeping unknown document keys', async () => {
@@ -178,7 +176,7 @@ describe('tavern content adapters', () => {
   });
 
   it('reads a page of messages with text segments and an image', async () => {
-    const base = { role: 'assistant', source: 'assistant', status: 'completed', memory: true, createdAt: 1, updatedAt: 1, deletedAt: null };
+    const base = { role: 'assistant', source: 'assistant', status: 'completed', memory: true, createdAt: 1, updatedAt: 1 };
     request.mockResolvedValueOnce(
       ok({
         items: [
@@ -241,7 +239,6 @@ describe('tavern content adapters', () => {
       profile: { tagline: null, tags: [], greetings: [] },
       createdAt: 1758600000000,
       updatedAt: 1761877649000,
-      deletedAt: null,
     };
     request
       .mockResolvedValueOnce(
@@ -298,7 +295,6 @@ describe('tavern content adapters', () => {
             memory: false,
             createdAt: 1,
             updatedAt: 1,
-            deletedAt: null,
           },
         ],
         total: 1,

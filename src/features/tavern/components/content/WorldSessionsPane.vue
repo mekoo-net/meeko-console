@@ -1,13 +1,10 @@
 <script setup lang="ts">
 /**
- * 世界树上的所有频道，玩家删掉的（保留期内）也在：处置要能翻到。点一行在抽屉里看消息和记忆。
+ * 世界树上的所有频道。点一行在抽屉里看消息和记忆。
  */
-import StatusTag from '@/shared/ui/StatusTag.vue';
 import { formatDateTime } from '@/shared/lib/date';
 
 import {
-  LifecycleStateLabel,
-  LifecycleStateTone,
   SessionKindLabel,
   SessionKindTone,
   type SessionRow,
@@ -77,18 +74,6 @@ defineEmits<{ open: [sessionId: string] }>();
       >
         <template #default="{ row }: { row: SessionRow }">
           <span class="cell-date">{{ formatDateTime(row.createdAt) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="状态"
-        width="90"
-      >
-        <template #default="{ row }: { row: SessionRow }">
-          <StatusTag
-            v-if="row.deletedAt != null"
-            :label="LifecycleStateLabel.deleted"
-            :tone="LifecycleStateTone.deleted"
-          />
         </template>
       </el-table-column>
       <el-table-column

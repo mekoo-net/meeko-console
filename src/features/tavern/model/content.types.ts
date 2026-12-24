@@ -55,7 +55,6 @@ export type PageQuery = {
 export type ContentQuery = {
   accountUid: number;
   keyword?: string;
-  state: LifecycleState;
 };
 
 export type BeatQuery = {
@@ -84,24 +83,6 @@ export type PersonaRef = z.infer<typeof personaRefSchema>;
 /** 删除 / 清空 / 遗忘的回执：实际动了几行。被拒走信封错误，不在这里。 */
 export const actionResultSchema = z.object({ affected: z.number().int().nonnegative() });
 export type ActionResult = z.infer<typeof actionResultSchema>;
-
-// ---------- 生命周期（软删除） ----------
-
-/** 列表的 `state` 参数：服务端默认只列没删的。 */
-export const lifecycleStateSchema = z.enum(['live', 'deleted', 'all']);
-export type LifecycleState = z.infer<typeof lifecycleStateSchema>;
-export const lifecycleStateValues = lifecycleStateSchema.options;
-
-export const LifecycleStateLabel: Readonly<Record<LifecycleState, string>> = {
-  live: '正常',
-  deleted: '已删除',
-  all: '全部',
-};
-
-export const LifecycleStateTone: Readonly<Record<Exclude<LifecycleState, 'all'>, StatusTone>> = {
-  live: 'success',
-  deleted: 'info',
-};
 
 // ---------- 会话 ----------
 
@@ -132,7 +113,6 @@ export const sessionRowSchema = z.object({
   messages: z.number().int().nonnegative(),
   lastActiveAt: epochMillisSchema,
   createdAt: epochMillisSchema,
-  deletedAt: epochMillisNullableSchema,
 });
 export type SessionRow = z.infer<typeof sessionRowSchema>;
 
@@ -154,7 +134,6 @@ export const worldRowSchema = z.object({
   updatedAt: epochMillisSchema,
   /** 从没有人说过话为 null。 */
   lastActiveAt: epochMillisNullableSchema,
-  deletedAt: epochMillisNullableSchema,
 });
 export type WorldRow = z.infer<typeof worldRowSchema>;
 
@@ -568,7 +547,6 @@ export const messageRowSchema = z.object({
   memory: z.boolean(),
   createdAt: epochMillisSchema,
   updatedAt: epochMillisSchema,
-  deletedAt: epochMillisNullableSchema,
 });
 export type MessageRow = z.infer<typeof messageRowSchema>;
 
@@ -635,7 +613,6 @@ export const personaRowSchema = z.object({
   source: cardSourceSchema,
   createdAt: epochMillisSchema,
   updatedAt: epochMillisSchema,
-  deletedAt: epochMillisNullableSchema,
 });
 export type PersonaRow = z.infer<typeof personaRowSchema>;
 

@@ -71,14 +71,6 @@ watch(
           {{ initialOf(persona?.name ?? '') }}
         </el-avatar>
         <span class="drawer-title__text">{{ persona?.name ?? '联系人' }}</span>
-        <el-tag
-          v-if="persona?.deletedAt != null"
-          size="small"
-          type="info"
-          effect="plain"
-        >
-          已删除
-        </el-tag>
       </div>
     </template>
 
@@ -107,13 +99,6 @@ watch(
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
             {{ formatDateTime(persona.updatedAt, 'YYYY-MM-DD HH:mm:ss') }}
-          </el-descriptions-item>
-          <el-descriptions-item
-            v-if="persona.deletedAt != null"
-            label="删除时间"
-            :span="2"
-          >
-            {{ formatDateTime(persona.deletedAt, 'YYYY-MM-DD HH:mm:ss') }}
           </el-descriptions-item>
           <el-descriptions-item
             label="来源"

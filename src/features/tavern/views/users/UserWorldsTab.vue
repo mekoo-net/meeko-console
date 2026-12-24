@@ -1,13 +1,12 @@
 <script setup lang="ts">
 /**
  * 用户视角 › 世界线：这个玩家用世界卡开的世界线，版式同调用日志页：筛选栏 + 满高表格 + 分页。
- * 删除是软删：默认只列没删的，状态选「已删除」能看到删掉的世界线和它的内容。
+ * 删除是真删，删掉的世界线连同里面的内容都不再列出。
  */
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { Search } from '@element-plus/icons-vue';
 
-import StatusTag from '@/shared/ui/StatusTag.vue';
 import EmptyState from '@/shared/ui/EmptyState.vue';
 import FilterBar from '@/shared/ui/FilterBar.vue';
 import FillListPageLayout from '@/shared/ui/FillListPageLayout.vue';
@@ -16,7 +15,7 @@ import { formatDateTime } from '@/shared/lib/date';
 import CopyableId from '../../components/metering/CopyableId.vue';
 import { deleteWorld } from '../../composables/contentActions';
 import { useContentList } from '../../composables/useContentList';
-import { LifecycleStateLabel, LifecycleStateTone, lifecycleStateValues, type WorldRow } from '../../model/content.types';
+import type { WorldRow } from '../../model/content.types';
 import { shortId } from '../../model/meteringFormat';
 import { getTavernContentPort } from '../../services';
 
@@ -55,19 +54,6 @@ onMounted(() => void load());
             placeholder="模糊匹配"
             clearable
           />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="filter.state"
-            style="width: 140px"
-          >
-            <el-option
-              v-for="s in lifecycleStateValues"
-              :key="s"
-              :label="LifecycleStateLabel[s]"
-              :value="s"
-            />
-          </el-select>
         </el-form-item>
       </FilterBar>
     </template>
@@ -161,19 +147,6 @@ onMounted(() => void load());
       </el-table-column>
 
       <el-table-column
-        label="状态"
-        width="90"
-      >
-        <template #default="{ row }: { row: WorldRow }">
-          <StatusTag
-            v-if="row.deletedAt != null"
-            :label="LifecycleStateLabel.deleted"
-            :tone="LifecycleStateTone.deleted"
-          />
-        </template>
-      </el-table-column>
-
-      <el-table-column
         label="操作"
         width="110"
         fixed="right"
@@ -189,7 +162,6 @@ onMounted(() => void load());
             详情
           </el-button>
           <el-button
-            v-if="row.deletedAt == null"
             link
             type="danger"
             size="small"

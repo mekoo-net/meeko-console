@@ -1,12 +1,11 @@
 <script setup lang="ts">
 /**
  * 用户视角 › 联系人：这个玩家用角色卡（市场买的或导入的）建的联系人，版式同世界线页：筛选栏 + 满高表格 + 分页，详情在抽屉里看。
- * 只读：卡归玩家，市场卡在市场下架；玩家自己删掉的，状态选「已删除」能看到。
+ * 只读：卡归玩家，市场卡在市场下架。
  */
 import { onMounted, ref } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 
-import StatusTag from '@/shared/ui/StatusTag.vue';
 import EmptyState from '@/shared/ui/EmptyState.vue';
 import FilterBar from '@/shared/ui/FilterBar.vue';
 import FillListPageLayout from '@/shared/ui/FillListPageLayout.vue';
@@ -17,9 +16,6 @@ import { useContentList } from '../../composables/useContentList';
 import {
   CardSourceLabel,
   CardSourceTone,
-  LifecycleStateLabel,
-  LifecycleStateTone,
-  lifecycleStateValues,
   type PersonaRow,
 } from '../../model/content.types';
 import { initialOf } from '../../model/contentFormat';
@@ -62,19 +58,6 @@ onMounted(() => void load());
             placeholder="模糊匹配"
             clearable
           />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="filter.state"
-            style="width: 140px"
-          >
-            <el-option
-              v-for="s in lifecycleStateValues"
-              :key="s"
-              :label="LifecycleStateLabel[s]"
-              :value="s"
-            />
-          </el-select>
         </el-form-item>
       </FilterBar>
     </template>
@@ -184,19 +167,6 @@ onMounted(() => void load());
       >
         <template #default="{ row }: { row: PersonaRow }">
           <span class="cell-date">{{ formatDateTime(row.updatedAt) }}</span>
-        </template>
-      </el-table-column>
-
-      <el-table-column
-        label="状态"
-        width="80"
-      >
-        <template #default="{ row }: { row: PersonaRow }">
-          <StatusTag
-            v-if="row.deletedAt != null"
-            :label="LifecycleStateLabel.deleted"
-            :tone="LifecycleStateTone.deleted"
-          />
         </template>
       </el-table-column>
 
