@@ -8,41 +8,29 @@ export const memorySettingSchema = z.object({
   /** 记忆模型，按 (渠道 key, 对外别名) 认，和模型别名同一套。 */
   vendorKey: z.string(),
   model: z.string(),
-  embeddingBaseUrl: z.string(),
-  /** 密钥只说有没有，读不回来。 */
-  hasEmbeddingApiKey: z.boolean(),
+  /** 向量化、重排同样按 (渠道 key, 对外别名) 认，走 OneApi 网关。 */
+  embeddingVendorKey: z.string(),
   embeddingModel: z.string(),
-  /** null = 请求里不带维度，用模型默认的。 */
-  embeddingDimensions: z.number().int().nullable(),
-  queryInstruction: z.string().nullable(),
+  /** 重排有自己的开关；关掉不清模型，下次打开还在。 */
+  rerankEnabled: z.boolean(),
+  rerankVendorKey: z.string(),
+  rerankModel: z.string(),
+  /** 分数阈值：重排打的分低于它的不带；0 = 不按分数筛。 */
+  rerankMinScore: z.number(),
   topK: z.number().int(),
-  maxDistance: z.number(),
-  maxPerAccount: z.number().int(),
   /** null = 从来没配过。 */
   updatedAtUtc: z.unknown().transform(asEpochMillisNullable),
 });
 
 export type MemorySetting = z.infer<typeof memorySettingSchema>;
 
-export interface UpdateMemorySettingInput extends Omit<MemorySetting, 'hasEmbeddingApiKey' | 'updatedAtUtc'> {
-  /** null = 不改；空串 = 清掉。 */
-  embeddingApiKey: string | null;
-}
+export type UpdateMemorySettingInput = Omit<MemorySetting, 'updatedAtUtc'>;
 
 /** 填得不对就说清楚是哪一项；后端只回一个笼统的原因码。 */
-export function memorySettingProblem(input: UpdateMemorySettingInput, saved: MemorySetting): string | null {
-  if (input.enabled && !(input.vendorKey && input.model)) return '请选择记忆模型。';
-  if (input.enabled && !input.embeddingBaseUrl) return '请填写向量化接口地址。';
-  if (input.enabled && !input.embeddingModel) return '请填写向量化模型名。';
-  if (input.embeddingBaseUrl && !/^https?:\/\/[^/\s]+/i.test(input.embeddingBaseUrl)) {
-    return '向量化接口地址要以 http:// 或 https:// 开头。';
-  }
-  if (
-    saved.hasEmbeddingApiKey &&
-    input.embeddingApiKey === null &&
-    input.embeddingBaseUrl.replace(/\/+$/, '') !== saved.embeddingBaseUrl
-  ) {
-    return '换了向量化接口地址，请重新填写密钥。';
-  }
+export function memorySettingProblem(input: UpdateMemorySettingInput): string | null {
+  if (!input.enabled) return null;
+  if (!(input.vendorKey && input.model)) return '请选择记忆模型。';
+  if (!(input.embeddingVendorKey && input.embeddingModel)) return '请选择向量模型。';
+  if (input.rerankEnabled && !(input.rerankVendorKey && input.rerankModel)) return '请选择重排模型，或者关掉重排。';
   return null;
 }

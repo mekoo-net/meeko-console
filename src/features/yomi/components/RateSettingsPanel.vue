@@ -12,7 +12,6 @@ import { formatDateTime } from '@/shared/lib/date';
 
 defineProps<{
   title: string;
-  description: string;
   loading: boolean;
   loaded: boolean;
   dirty: boolean;
@@ -34,14 +33,9 @@ defineEmits<{
     class="panel"
   >
     <header class="panel__head">
-      <div>
-        <h3 class="panel__title">
-          {{ title }}
-        </h3>
-        <p class="panel__desc">
-          {{ description }}
-        </p>
-      </div>
+      <h3 class="panel__title">
+        {{ title }}
+      </h3>
       <div class="panel__head-actions">
         <span
           v-if="updatedAt && !dirty"
@@ -108,7 +102,7 @@ defineEmits<{
 
 .panel__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px 12px;
@@ -119,12 +113,6 @@ defineEmits<{
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-}
-
-.panel__desc {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
 }
 
 .panel__head-actions {

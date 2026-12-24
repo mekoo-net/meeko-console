@@ -7,6 +7,7 @@ import type {
   ProviderGroup,
   ProviderUpstreamModel,
 } from '../../model/catalog.types';
+import type { OutputModality } from '../../model/outputModality';
 
 /**
  * 供应商组目录 Port。
@@ -28,8 +29,9 @@ export interface YomiCatalogPort {
   /**
    * 从 LLM 网关拉取一份当前可服务的 QueueGroup + 上游模型清单。
    * 返回里每条都带 `alreadyImported`，UI 可据此过滤或禁用勾选。
+   * 给了 `outputModality` 就只拉这一类，一个都没有的 QueueGroup 不返回；不给是全部。
    */
-  discoverFromGateway(): Promise<AppResult<DiscoverCatalogResult>>;
+  discoverFromGateway(outputModality?: OutputModality): Promise<AppResult<DiscoverCatalogResult>>;
 
   /**
    * 把网关报告的某 QueueGroup 及其指定的上游模型入库。

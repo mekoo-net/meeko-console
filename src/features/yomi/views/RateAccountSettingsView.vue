@@ -75,7 +75,6 @@ onMounted(async () => {
 <template>
   <RateSettingsPanel
     title="账户设置"
-    description="按账户单独覆盖默认策略，未覆盖的账户使用总开关页的默认策略；关闭某行则该账户豁免限速"
     :loading="loading"
     :loaded="loaded"
     :dirty="isDirty"

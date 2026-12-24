@@ -213,7 +213,7 @@ onMounted(() => {
 
 <template>
   <div class="page">
-    <PageHeader title="报表" description="按成功调用看扣费。默认按小时、按渠道；点渠道名可看该渠道下的模型。">
+    <PageHeader title="报表">
       <template #actions>
         <el-button :icon="Download" :disabled="rows.length === 0" @click="exportCsv">导出 CSV</el-button>
       </template>

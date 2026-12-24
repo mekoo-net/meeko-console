@@ -11,6 +11,7 @@ import {
   type VendorRouteStats,
   type UpdateVendorRouteInput,
 } from '../../model/vendorRoute.types';
+import type { OutputModality } from '../../model/outputModality';
 import type { YomiVendorRoutePort, ListVendorRoutesPage } from '../ports/yomiVendorRoutePort';
 
 import { genVendorRouteUid, getYomiStore } from './data';
@@ -19,6 +20,28 @@ function parseRoute(v: unknown): AppResult<VendorRoute> {
   const r = vendorRouteSchema.safeParse(v);
   return r.success ? ok(r.data) : fail({ code: 'validation', message: '模型路由格式错误' });
 }
+
+/** 向量化、重排的演示别名；不进公共种子，免得出现在对话和定价的演示数据里。 */
+const retrievalRoutes: Array<VendorRoute & { outputModality: OutputModality }> = (
+  [
+    ['yomi-embedding', 'qwen/qwen3-embedding-8b', 'embeddings'],
+    ['yomi-embedding-small', 'openai/text-embedding-3-small', 'embeddings'],
+    ['yomi-rerank', 'cohere/rerank-v3.5', 'rerank'],
+  ] as const
+).map(([routeKey, vendorModel, outputModality]) => ({
+  uid: `mock-${routeKey}`,
+  routeKey,
+  vendorKey: 'openrouter',
+  vendorModel,
+  isPublished: true,
+  pricingMode: 'compiled',
+  priceMultiplier: null,
+  chatVisible: false,
+  notes: null,
+  createdAtUtc: 0,
+  updatedAtUtc: 0,
+  outputModality,
+}));
 
 function applyFilter(rows: VendorRoute[], f: ListVendorRoutesFilter): VendorRoute[] {
   const kw = f.keyword.trim().toLowerCase();
@@ -49,7 +72,11 @@ export class YomiVendorRouteMock implements YomiVendorRoutePort {
     filter: ListVendorRoutesFilter;
   }): Promise<AppResult<ListVendorRoutesPage>> {
     await delay();
-    const sorted = [...this.store.vendorRoutes].sort((a, b) =>
+    const { outputModality } = input.filter;
+    const rows = outputModality === 'embeddings' || outputModality === 'rerank'
+      ? retrievalRoutes.filter((r) => r.outputModality === outputModality)
+      : this.store.vendorRoutes;
+    const sorted = [...rows].sort((a, b) =>
       a.routeKey.localeCompare(b.routeKey),
     );
     const filtered = applyFilter(sorted, input.filter);

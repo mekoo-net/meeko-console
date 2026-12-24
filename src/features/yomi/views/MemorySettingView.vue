@@ -1,50 +1,46 @@
 <script setup lang="ts">
 /**
- * 演练场记忆：用哪个模型从对话里提炼记忆、用哪个模型算向量。
- * 两个都配好并打开，演练场才会出现「记忆」入口。
+ * 对话设置的「记忆设置」：哪个模型从对话里提炼记忆、哪个算向量、哪个重排。
+ * 前两个都配好并打开，演练场才会出现「记忆」入口；重排可以不配。
  */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 
-import RateSettingsPanel from '@/features/yomi/components/RateSettingsPanel.vue';
+import RoutePicker from '@/features/yomi/components/RoutePicker.vue';
+import SettingGroup from '@/features/yomi/components/SettingGroup.vue';
+import SettingPage from '@/features/yomi/components/SettingPage.vue';
+import SettingPanel from '@/features/yomi/components/SettingPanel.vue';
+import SettingRow from '@/features/yomi/components/SettingRow.vue';
 import {
   memorySettingProblem,
   type MemorySetting,
   type UpdateMemorySettingInput,
 } from '@/features/yomi/model/memorySetting.types';
-import type { VendorRoute } from '@/features/yomi/model/vendorRoute.types';
-import { getYomiSettingPort, getYomiVendorRoutePort } from '@/features/yomi/services';
-import PageHeader from '@/shared/ui/PageHeader.vue';
+import { getYomiSettingPort } from '@/features/yomi/services';
+
+/** 对话设置下的各块，以后加一块就加一个 tab。 */
+const tabs = [{ label: '记忆设置', to: '/yomi/settings/chat/memory' }] as const;
 
 const port = getYomiSettingPort();
-const routesPort = getYomiVendorRoutePort();
 
 const saved = ref<MemorySetting | null>(null);
 const loading = ref(false);
 const saving = ref(false);
 
-type Draft = Omit<UpdateMemorySettingInput, 'embeddingApiKey' | 'embeddingDimensions' | 'queryInstruction'> & {
-  embeddingApiKey: string;
-  clearKey: boolean;
-  /** 0 = 不带维度；数字框里没有「空」这个值。 */
-  embeddingDimensions: number;
-  queryInstruction: string;
-};
+type Draft = UpdateMemorySettingInput;
 
 function toDraft(s: MemorySetting): Draft {
   return {
     enabled: s.enabled,
     vendorKey: s.vendorKey,
     model: s.model,
-    embeddingBaseUrl: s.embeddingBaseUrl,
-    embeddingApiKey: '',
-    clearKey: false,
+    embeddingVendorKey: s.embeddingVendorKey,
     embeddingModel: s.embeddingModel,
-    embeddingDimensions: s.embeddingDimensions ?? 0,
-    queryInstruction: s.queryInstruction ?? '',
+    rerankEnabled: s.rerankEnabled,
+    rerankVendorKey: s.rerankVendorKey,
+    rerankModel: s.rerankModel,
     topK: s.topK,
-    maxDistance: s.maxDistance,
-    maxPerAccount: s.maxPerAccount,
+    rerankMinScore: s.rerankMinScore,
   };
 }
 
@@ -52,20 +48,20 @@ const draft = reactive<Draft>({
   enabled: false,
   vendorKey: '',
   model: '',
-  embeddingBaseUrl: '',
-  embeddingApiKey: '',
-  clearKey: false,
+  embeddingVendorKey: '',
   embeddingModel: '',
-  embeddingDimensions: 0,
-  queryInstruction: '',
+  rerankEnabled: false,
+  rerankVendorKey: '',
+  rerankModel: '',
   topK: 8,
-  maxDistance: 0.6,
-  maxPerAccount: 1000,
+  rerankMinScore: 0.1,
 });
 
-const dirty = computed(
-  () => saved.value !== null && JSON.stringify(draft) !== JSON.stringify(toDraft(saved.value)),
-);
+const dirty = computed(() => {
+  if (!saved.value) return false;
+  const before = toDraft(saved.value);
+  return (Object.keys(before) as Array<keyof Draft>).some((key) => draft[key] !== before[key]);
+});
 
 function apply(s: MemorySetting): void {
   saved.value = s;
@@ -83,23 +79,9 @@ async function load(): Promise<void> {
   }
 }
 
-function toInput(): UpdateMemorySettingInput {
-  const { clearKey, embeddingApiKey, embeddingDimensions, queryInstruction, ...rest } = draft;
-  const key = embeddingApiKey.trim();
-  return {
-    ...rest,
-    embeddingBaseUrl: rest.embeddingBaseUrl.trim(),
-    embeddingModel: rest.embeddingModel.trim(),
-    embeddingApiKey: key || (clearKey ? '' : null),
-    embeddingDimensions: embeddingDimensions > 0 ? embeddingDimensions : null,
-    queryInstruction: queryInstruction.trim() || null,
-  };
-}
-
 async function save(): Promise<void> {
-  if (!saved.value) return;
-  const input = toInput();
-  const problem = memorySettingProblem(input, saved.value);
+  const input: UpdateMemorySettingInput = { ...draft };
+  const problem = memorySettingProblem(input);
   if (problem) {
     ElMessage.warning(problem);
     return;
@@ -122,241 +104,109 @@ function reset(): void {
   if (saved.value) apply(saved.value);
 }
 
-// ── 记忆模型：从已发布的别名里搜 ─────────────────────────────────────────
-const routeOptions = ref<VendorRoute[]>([]);
-const routesLoading = ref(false);
-let lastSearch = 0;
-
-async function searchRoutes(keyword: string): Promise<void> {
-  const ticket = ++lastSearch;
-  routesLoading.value = true;
-  const r = await routesPort.list({
-    page: 1,
-    pageSize: 50,
-    filter: { keyword, vendorKey: 'all', isPublished: true },
-  });
-  if (ticket !== lastSearch) return;
-  routesLoading.value = false;
-  if (r.success) routeOptions.value = r.data.items;
-  else ElMessage.error(r.error.message);
-}
-
-const routeValue = (vendorKey: string, model: string) => JSON.stringify([vendorKey, model]);
-
-const selectedRoute = computed<string>({
-  get: () => (draft.model ? routeValue(draft.vendorKey, draft.model) : ''),
-  set: (value) => {
-    const [vendorKey, model] = value ? (JSON.parse(value) as [string, string]) : ['', ''];
-    draft.vendorKey = vendorKey;
-    draft.model = model;
-  },
-});
-
-/** 当前选中的不一定在搜索结果里，补上一条，不然下拉框显示的是原始值。 */
-const options = computed(() => {
-  const rows = routeOptions.value.map((r) => ({ vendorKey: r.vendorKey, model: r.routeKey }));
-  if (draft.model && !rows.some((r) => r.vendorKey === draft.vendorKey && r.model === draft.model)) {
-    rows.unshift({ vendorKey: draft.vendorKey, model: draft.model });
-  }
-  return rows;
-});
-
-onMounted(() => {
-  void load();
-  void searchRoutes('');
-});
+onMounted(() => void load());
 </script>
 
 <template>
-  <div>
-    <PageHeader
-      title="演练场记忆"
-      description="回复之后由记忆模型判断要不要记，之后的对话按相关程度带上"
-    />
-
-    <div class="card">
-      <RateSettingsPanel
-        title="记忆"
-        description="两个模型都配好并打开后，演练场才显示「记忆」。记忆模型的费用按它的价格算在用户账上，向量化由平台承担。"
-        :loading="loading"
-        :loaded="saved !== null"
-        :dirty="dirty"
-        :can-reset="dirty"
-        :saving="saving"
-        :updated-at="saved?.updatedAtUtc ?? 0"
-        @refresh="load"
-        @reset="reset"
-        @save="save"
-      >
-        <el-form
-          label-width="130px"
-          label-position="left"
-          class="form"
+  <SettingPage
+    title="对话设置"
+    :loading="loading"
+    :loaded="saved !== null"
+    :dirty="dirty"
+    :saving="saving"
+    :updated-at="saved?.updatedAtUtc ?? null"
+    @refresh="load"
+    @reset="reset"
+    @save="save"
+  >
+    <SettingPanel
+      :tabs="tabs"
+      label="对话设置"
+    >
+      <SettingGroup>
+        <SettingRow
+          label="启用记忆"
+          tip="打开后选好记忆模型和向量模型再保存，演练场就会显示「记忆」。"
         >
-          <el-form-item label="启用">
-            <el-switch v-model="draft.enabled" />
-          </el-form-item>
-
-          <h4 class="form__title">
-            记忆模型
-          </h4>
-          <el-form-item label="模型">
-            <el-select
-              v-model="selectedRoute"
-              filterable
-              remote
-              clearable
-              :remote-method="searchRoutes"
-              :loading="routesLoading"
-              :value-on-clear="''"
-              placeholder="搜索已发布的模型别名"
-            >
-              <el-option
-                v-for="o in options"
-                :key="routeValue(o.vendorKey, o.model)"
-                :value="routeValue(o.vendorKey, o.model)"
-                :label="`${o.model} · ${o.vendorKey}`"
-              />
-            </el-select>
-            <p class="hint">
-              每条回复之后都会调用一次，费用由用户出，选便宜、快的对话模型。按次计价的模型每条回复收一次整价。
-            </p>
-          </el-form-item>
-
-          <h4 class="form__title">
-            向量化模型
-          </h4>
-          <el-form-item label="接口地址">
-            <el-input
-              v-model="draft.embeddingBaseUrl"
-              placeholder="https://example.com/v1"
-            />
-            <p class="hint">
-              OpenAI 兼容，请求发到「地址/embeddings」。由 Yomi 网关直接访问。
-            </p>
-          </el-form-item>
-          <el-form-item label="密钥">
-            <el-input
-              v-model="draft.embeddingApiKey"
-              type="password"
-              autocomplete="new-password"
-              :disabled="draft.clearKey"
-              :placeholder="saved?.hasEmbeddingApiKey ? '已保存，留空表示不改' : '没有可以留空'"
-            />
-            <el-checkbox
-              v-if="saved?.hasEmbeddingApiKey && !draft.embeddingApiKey"
-              v-model="draft.clearKey"
-            >
-              清除已保存的密钥
-            </el-checkbox>
-          </el-form-item>
-          <el-form-item label="模型名">
-            <el-input
-              v-model="draft.embeddingModel"
-              placeholder="例如 text-embedding-3-small"
-            />
-            <p class="hint">
-              换模型后，旧记忆会在用户下次聊天时逐步重算，算好之前剧情记忆可能带不全。
-            </p>
-          </el-form-item>
-          <el-form-item label="维度">
-            <el-input-number
-              v-model="draft.embeddingDimensions"
-              :min="0"
-              :max="4096"
-              controls-position="right"
-              class="num"
-            />
-            <p class="hint">
-              0 = 用模型默认的。
-            </p>
-          </el-form-item>
-          <el-form-item label="查询指令">
-            <el-input
-              v-model="draft.queryInstruction"
-              placeholder="可不填"
-            />
-            <p class="hint">
-              Qwen3-Embedding 这类支持指令的模型才需要。
-            </p>
-          </el-form-item>
-
-          <h4 class="form__title">
-            带多少
-          </h4>
-          <el-form-item label="剧情记忆条数">
+          <el-switch
+            v-model="draft.enabled"
+            aria-label="启用记忆"
+          />
+        </SettingRow>
+        <!-- 开了才有得选：关着的时候下面这些一个都不生效，摆出来只是占地方。 -->
+        <template v-if="draft.enabled">
+          <RoutePicker
+            v-model:vendor-key="draft.vendorKey"
+            v-model:model="draft.model"
+            output-modality="text"
+            title="记忆模型"
+            tip="每条回复之后调用一次，费用按它的价格算在用户账上，选便宜、快的对话模型。按次计价的模型每条回复收一次整价。"
+          />
+          <RoutePicker
+            v-model:vendor-key="draft.embeddingVendorKey"
+            v-model:model="draft.embeddingModel"
+            output-modality="embeddings"
+            title="向量模型"
+            tip="费用由平台承担。换模型后，旧记忆会在用户下次聊天时逐步重算，算好之前剧情记忆可能带不全。"
+          />
+          <SettingRow
+            label="召回条目"
+            tip="每条消息最多带几条剧情记忆。关于用户本人的另算，最多 20 条，先带相关的。"
+          >
             <el-input-number
               v-model="draft.topK"
               :min="1"
               :max="30"
               controls-position="right"
-              class="num"
+              align="left"
+              aria-label="召回条目"
             />
-            <p class="hint">
-              每条消息最多带几条；关于用户本人的另算，总是带上。
-            </p>
-          </el-form-item>
-          <el-form-item label="相关度门槛">
+          </SettingRow>
+        </template>
+      </SettingGroup>
+
+      <SettingGroup v-if="draft.enabled">
+        <SettingRow
+          label="重排"
+          tip="召回的剧情记忆由重排模型再挑一遍，把最相关的排在前面，费用由平台承担。关着就按向量的先后。"
+        >
+          <el-switch
+            v-model="draft.rerankEnabled"
+            aria-label="重排"
+          />
+        </SettingRow>
+        <template v-if="draft.rerankEnabled">
+          <RoutePicker
+            v-model:vendor-key="draft.rerankVendorKey"
+            v-model:model="draft.rerankModel"
+            output-modality="rerank"
+            title="重排模型"
+          />
+          <SettingRow
+            label="分数阈值"
+            tip="重排给每条记忆打的分数（0～1，越高越相关），低于它的不带。带出来的记忆太少就调低，0 = 不筛、只换顺序。"
+          >
             <el-input-number
-              v-model="draft.maxDistance"
-              :min="0.05"
-              :max="2"
+              v-model="draft.rerankMinScore"
+              :min="0"
+              :max="1"
               :step="0.05"
               :precision="2"
               controls-position="right"
-              class="num"
+              align="left"
+              aria-label="分数阈值"
             />
-            <p class="hint">
-              余弦距离，越小越严格，超过的不带。
-            </p>
-          </el-form-item>
-          <el-form-item label="每人最多记">
-            <el-input-number
-              v-model="draft.maxPerAccount"
-              :min="10"
-              :max="1000"
-              :step="50"
-              controls-position="right"
-              class="num"
-            />
-            <p class="hint">
-              超了忘掉最旧的，用户自己写的不动。
-            </p>
-          </el-form-item>
-        </el-form>
-      </RateSettingsPanel>
-    </div>
-  </div>
+          </SettingRow>
+        </template>
+      </SettingGroup>
+    </SettingPanel>
+  </SettingPage>
 </template>
 
 <style scoped>
-.card {
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--el-bg-color);
-}
-
-.form {
-  max-width: 620px;
-}
-
-.form__title {
-  margin: 28px 0 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--el-text-color-regular);
-}
-
-.hint {
-  flex-basis: 100%;
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--el-text-color-secondary);
-}
-
-.num {
-  width: 180px;
+/* 右边的输入框一样宽，右边缘和上面模型那几行的箭头对齐。 */
+.el-input-number {
+  width: 260px;
+  max-width: 100%;
 }
 </style>

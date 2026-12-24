@@ -9,6 +9,7 @@ import {
   type ProviderGroup,
   type ProviderUpstreamModel,
 } from '@/features/yomi/model/catalog.types';
+import type { OutputModality } from '@/features/yomi/model/outputModality';
 import type { YomiCatalogPort } from '@/features/yomi/services/ports/yomiCatalogPort';
 import { requestYomi, type ItemsEnvelope } from '@/features/yomi/api/http';
 import { yomiPlatformPaths } from '@/features/yomi/api/routes';
@@ -61,8 +62,10 @@ export class YomiCatalogHttpAdapter implements YomiCatalogPort {
     return parseModels(res.data);
   }
 
-  async discoverFromGateway(): Promise<AppResult<DiscoverCatalogResult>> {
-    const res = await requestYomi<unknown>(`${BASE}/discovery`);
+  async discoverFromGateway(outputModality?: OutputModality): Promise<AppResult<DiscoverCatalogResult>> {
+    const res = await requestYomi<unknown>(`${BASE}/discovery`, {
+      query: { output_modalities: outputModality },
+    });
     if (!res.success) return res;
     return parseDiscover(res.data);
   }

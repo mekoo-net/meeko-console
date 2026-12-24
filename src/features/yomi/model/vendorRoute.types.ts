@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { routePricingModeValues } from '@yomi/common';
 import { epochMillisSchema } from '@/shared/lib/epoch';
 
+import type { OutputModality } from './outputModality';
+
 const uidString = z.union([z.string(), z.number()]).transform((v) => String(v));
 
 /**
@@ -50,6 +52,8 @@ export interface ListVendorRoutesFilter {
   isPublished: boolean | 'all';
   /** 精确匹配上游模型 ID（服务端过滤）；缺省不筛。 */
   vendorModel?: string;
+  /** 只要产出这一类、而且定了价网关真能用的；缺省不筛。 */
+  outputModality?: OutputModality;
 }
 
 /** 按渠道 + 上游模型聚合的别名计数（不含明细行）。 */

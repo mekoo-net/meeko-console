@@ -48,6 +48,7 @@ export class YomiVendorRouteHttpAdapter implements YomiVendorRoutePort {
         isPublished:
           input.filter.isPublished === 'all' ? undefined : input.filter.isPublished,
         vendorModel: input.filter.vendorModel || undefined,
+        output_modalities: input.filter.outputModality,
       },
     });
     if (!res.success) return res;

@@ -158,10 +158,7 @@ onMounted(() => {
 
 <template>
   <div class="page">
-    <PageHeader
-      title="模型列表"
-      description="平台对外暴露的模型条目。modelId 是计费 / 配额主键，**由 Provider 映射自动创建与删除**；本页只能编辑展示名、家族、能力、可见 LV 等元数据。"
-    />
+    <PageHeader title="模型列表" />
 
     <el-card class="filter-card" shadow="never">
       <el-form inline @submit.prevent>

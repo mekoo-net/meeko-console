@@ -195,10 +195,7 @@ onMounted(async () => {
 
 <template>
   <div class="page">
-    <PageHeader
-      title="模型路由"
-      description="配置对外别名与上游注册名的映射。用户请求 model=别名 时，网关解析为 vendor + upstream。"
-    >
+    <PageHeader title="模型路由">
       <template #actions>
         <el-button :icon="Plus" type="primary" @click="openCreate">新建绑定</el-button>
       </template>

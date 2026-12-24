@@ -16,7 +16,6 @@ onMounted(() => {
 <template>
   <RateSettingsPanel
     title="总开关"
-    description="控制限速开关与默认策略，各维度 0 表示不限；账户 / IP 覆盖在对应页面配置"
     :loading="loading"
     :loaded="loaded"
     :dirty="isDirty"
@@ -29,10 +28,7 @@ onMounted(() => {
   >
     <section class="block">
       <div class="switch-row" :class="{ 'switch-row--expanded': draft.enabled }">
-        <div class="switch-row__text">
-          <span class="switch-row__label">账户限速</span>
-          <span class="switch-row__hint">按账户统计请求 / 成功 / 并发，网关解析 Token 时生效。</span>
-        </div>
+        <span class="switch-row__label">账户限速</span>
         <el-switch v-model="draft.enabled" size="large" />
       </div>
 
@@ -84,10 +80,7 @@ onMounted(() => {
 
     <section class="block">
       <div class="switch-row" :class="{ 'switch-row--expanded': draft.ip.enabled }">
-        <div class="switch-row__text">
-          <span class="switch-row__label">IP 限速</span>
-          <span class="switch-row__hint">网关在 sk- 鉴权之前按客户端 IP 执行，与账户限速相互独立。</span>
-        </div>
+        <span class="switch-row__label">IP 限速</span>
         <el-switch v-model="draft.ip.enabled" size="large" />
       </div>
 
@@ -148,22 +141,10 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-.switch-row__text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .switch-row__label {
   font-size: 14px;
   font-weight: 500;
   color: var(--el-text-color-primary);
-}
-
-.switch-row__hint {
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--el-text-color-secondary);
 }
 
 .policy-form {

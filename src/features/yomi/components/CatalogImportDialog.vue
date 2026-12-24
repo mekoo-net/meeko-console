@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 接入供应商弹窗：
- *  1. 打开时从 LLM 网关拉取 QueueGroup + 上游模型
+ *  1. 打开时从 LLM 网关拉取 QueueGroup + 上游模型，一次只拉一类
  *  2. 左栏选组、右栏勾选要导入的上游模型
  *  3. 入库后不关闭弹窗，可继续接入其它组
  */
@@ -21,6 +21,7 @@ import type {
   DiscoveredUpstreamModel,
   ImportProviderGroupInput,
 } from '../model/catalog.types';
+import { OutputModalityLabel, outputModalityValues, type OutputModality } from '../model/outputModality';
 import { getYomiCatalogPort } from '../services';
 import ProviderDetailPanel from './provider/ProviderDetailPanel.vue';
 import '@/shared/ui/workspace/workspace.css';
@@ -42,6 +43,13 @@ const visible = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
 });
+
+/** 视频、音频没有单独一项，要看它们选「全部」。 */
+const modalityOptions = [
+  ...outputModalityValues.map((value) => ({ value, label: OutputModalityLabel[value] })),
+  { value: 'all' as const, label: '全部' },
+];
+const modality = ref<OutputModality | 'all'>('text');
 
 const discovering = ref(false);
 const importing = ref(false);
@@ -167,10 +175,15 @@ function ensureSelection(): void {
   if (!still) selectedQueueGroup.value = list[0]!.queueGroup;
 }
 
+let lastDiscover = 0;
+
 async function runDiscover(opts?: { silent?: boolean }): Promise<void> {
+  const ticket = ++lastDiscover;
   discovering.value = true;
   try {
-    const r = await catalogPort.discoverFromGateway();
+    const r = await catalogPort.discoverFromGateway(modality.value === 'all' ? undefined : modality.value);
+    // 连着换类型时，先发的那次可能后回来。
+    if (ticket !== lastDiscover) return;
     if (!r.success) {
       if (!opts?.silent) ElMessage.error(r.error.message);
       return;
@@ -181,7 +194,7 @@ async function runDiscover(opts?: { silent?: boolean }): Promise<void> {
       ElMessage.success(`已从网关拉取 ${r.data.groups.length} 个 QueueGroup、${total} 个上游模型`);
     }
   } finally {
-    discovering.value = false;
+    if (ticket === lastDiscover) discovering.value = false;
   }
 }
 
@@ -270,6 +283,9 @@ async function onImport(): Promise<void> {
 }
 
 function resetLocalState(): void {
+  lastDiscover++;
+  discovering.value = false;
+  modality.value = 'text';
   groups.value = [];
   discoveredAtUtc.value = null;
   selectedQueueGroup.value = '';
@@ -316,6 +332,11 @@ watch(visible, (open) => {
     append-to-body
   >
     <div class="catalog-import-dialog__actions">
+      <el-segmented
+        v-model="modality"
+        :options="modalityOptions"
+        @change="runDiscover({ silent: true })"
+      />
       <span v-if="discoveredAtUtc" class="catalog-import-dialog__meta">
         上次拉取：{{ formatDateTime(discoveredAtUtc) }}
       </span>
@@ -330,7 +351,7 @@ watch(visible, (open) => {
     </div>
 
     <div
-      v-loading="discovering && groups.length === 0"
+      v-loading="discovering"
       class="catalog-import-dialog__workspace"
     >
       <aside class="provider-sidebar">
@@ -380,7 +401,7 @@ watch(visible, (open) => {
         </div>
         <EmptyState
           v-else-if="!discovering"
-          :title="groupKeyword ? '无匹配 QueueGroup' : '尚未从网关拉取数据'"
+          :title="groupKeyword ? '无匹配 QueueGroup' : discoveredAtUtc ? '没有这类模型' : '尚未从网关拉取数据'"
           class="provider-sidebar__empty"
         />
       </aside>

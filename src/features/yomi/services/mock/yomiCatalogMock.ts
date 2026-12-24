@@ -12,6 +12,7 @@ import {
   type ProviderGroup,
   type ProviderUpstreamModel,
 } from '../../model/catalog.types';
+import type { OutputModality } from '../../model/outputModality';
 import type { YomiCatalogPort } from '../ports/yomiCatalogPort';
 
 import {
@@ -22,6 +23,27 @@ import {
   recomputeGroupModelCounts,
 } from './data';
 import { isValidVendorSlug, normalizeVendorSlug } from '../../model/vendorSlug';
+
+/** 对话以外的演示模型；没写在这里的都是对话。不进公共种子，免得出现在别的页面的演示数据里。 */
+const demoModalities: Readonly<Record<string, OutputModality>> = {
+  'nai-diffusion-4-5-full': 'image',
+  'nai-diffusion-4-5-curated': 'image',
+  'qwen/qwen3-embedding-8b': 'embeddings',
+  'openai/text-embedding-3-small': 'embeddings',
+  'cohere/rerank-v3.5': 'rerank',
+};
+
+const discoverable: typeof gatewayDiscoveryCatalog = {
+  ...gatewayDiscoveryCatalog,
+  novelai: {
+    displayName: 'NovelAI',
+    models: ['nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated'],
+  },
+  openrouter: {
+    displayName: 'OpenRouter',
+    models: ['openai/gpt-5.6', 'qwen/qwen3-embedding-8b', 'openai/text-embedding-3-small', 'cohere/rerank-v3.5'],
+  },
+};
 
 function parseGroup(v: unknown): AppResult<ProviderGroup> {
   const r = providerGroupSchema.safeParse(v);
@@ -62,16 +84,18 @@ export class YomiCatalogMock implements YomiCatalogPort {
     return ok(items);
   }
 
-  async discoverFromGateway(): Promise<AppResult<DiscoverCatalogResult>> {
+  async discoverFromGateway(outputModality?: OutputModality): Promise<AppResult<DiscoverCatalogResult>> {
     await delay(400);
-    const groups: DiscoveredProviderGroup[] = Object.entries(gatewayDiscoveryCatalog)
+    const groups: DiscoveredProviderGroup[] = Object.entries(discoverable)
       .map(([queueGroup, info]) => {
         const importedModelIds = new Set(
           this.store.upstreamModels
             .filter((m) => m.queueGroup === queueGroup)
             .map((m) => m.vendorModel),
         );
-        const models: DiscoveredUpstreamModel[] = info.models.map((vendorModel) => ({
+        const models: DiscoveredUpstreamModel[] = info.models
+          .filter((m) => !outputModality || (demoModalities[m] ?? 'text') === outputModality)
+          .map((vendorModel) => ({
           vendorModel,
           alreadyImported: importedModelIds.has(vendorModel),
         }));
@@ -85,6 +109,7 @@ export class YomiCatalogMock implements YomiCatalogPort {
           alreadyImported: groupAlreadyImported,
         };
       })
+      .filter((g) => !outputModality || g.models.length > 0)
       .sort((a, b) => a.queueGroup.localeCompare(b.queueGroup));
     return ok({ groups, discoveredAtUtc: Date.now() });
   }
@@ -112,7 +137,7 @@ export class YomiCatalogMock implements YomiCatalogPort {
         return fail({ code: 'conflict', message: `slug「${vendorSlug}」已被其它组占用` });
       }
     }
-    const info = gatewayDiscoveryCatalog[queueGroup];
+    const info = discoverable[queueGroup];
     if (!info) {
       return fail({
         code: 'validation',

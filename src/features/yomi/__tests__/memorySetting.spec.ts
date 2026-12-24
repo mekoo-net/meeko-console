@@ -10,22 +10,19 @@ const wire = {
   enabled: true,
   vendorKey: 'kiro',
   model: 'claude-haiku',
-  embeddingBaseUrl: 'https://e.example/v1',
-  hasEmbeddingApiKey: true,
-  embeddingModel: 'text-embedding',
-  embeddingDimensions: null,
-  queryInstruction: null,
+  embeddingVendorKey: 'openrouter',
+  embeddingModel: 'embedding',
+  rerankEnabled: false,
+  rerankVendorKey: '',
+  rerankModel: '',
   topK: 8,
-  maxDistance: 0.6,
-  maxPerAccount: 300,
+  rerankMinScore: 0,
   updatedAtUtc: '2026-12-24T00:00:00Z',
 };
 
 const saved = memorySettingSchema.parse(wire);
 
-function input(patch: Partial<UpdateMemorySettingInput> = {}): UpdateMemorySettingInput {
-  return { ...saved, embeddingApiKey: null, ...patch };
-}
+const input = (patch: Partial<UpdateMemorySettingInput> = {}): UpdateMemorySettingInput => ({ ...saved, ...patch });
 
 describe('演练场记忆的设置', () => {
   it('读得懂后端下发的一节', () => {
@@ -33,20 +30,15 @@ describe('演练场记忆的设置', () => {
     expect(memorySettingSchema.parse({ ...wire, updatedAtUtc: null }).updatedAtUtc).toBeNull();
   });
 
-  it('配全了就放行', () => {
-    expect(memorySettingProblem(input(), saved)).toBeNull();
-    expect(memorySettingProblem(input({ embeddingBaseUrl: 'https://e.example/v1/' }), saved)).toBeNull();
+  it('配全了就放行，重排可以不配', () => {
+    expect(memorySettingProblem(input())).toBeNull();
+    expect(memorySettingProblem(input({ rerankEnabled: true, rerankVendorKey: 'openrouter', rerankModel: 'rerank' }))).toBeNull();
+    expect(memorySettingProblem(input({ rerankEnabled: true }))).toContain('重排模型');
   });
 
   it('没配全可以先存着，但开不了', () => {
-    expect(memorySettingProblem(input({ model: '' }), saved)).toContain('记忆模型');
-    expect(memorySettingProblem(input({ model: '', enabled: false }), saved)).toBeNull();
-  });
-
-  it('换了地址要重填密钥，后端不会把旧密钥带到新地址', () => {
-    const moved = { embeddingBaseUrl: 'https://other.example/v1' };
-    expect(memorySettingProblem(input(moved), saved)).toContain('密钥');
-    expect(memorySettingProblem(input({ ...moved, embeddingApiKey: 'sk-new' }), saved)).toBeNull();
-    expect(memorySettingProblem(input({ ...moved, embeddingApiKey: '' }), saved)).toBeNull();
+    expect(memorySettingProblem(input({ model: '' }))).toContain('记忆模型');
+    expect(memorySettingProblem(input({ embeddingVendorKey: '', embeddingModel: '' }))).toContain('向量模型');
+    expect(memorySettingProblem(input({ model: '', enabled: false }))).toBeNull();
   });
 });

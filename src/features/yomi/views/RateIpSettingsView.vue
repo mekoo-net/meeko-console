@@ -27,7 +27,6 @@ onMounted(() => {
 <template>
   <RateSettingsPanel
     title="IP 设置"
-    description="针对具体 IP / CIDR 覆盖默认策略，未覆盖的 IP 使用总开关页的 IP 默认策略；关闭某行则该 IP 豁免限速"
     :loading="loading"
     :loaded="loaded"
     :dirty="isDirty"

@@ -18,10 +18,7 @@ const tabs = [
 
 <template>
   <div class="rate-settings">
-    <PageHeader
-      title="速率设置"
-      description="控制 Yomi 网关的账户与 IP 速率限制"
-    />
+    <PageHeader title="速率设置" />
 
     <div class="rate-settings__card">
       <nav

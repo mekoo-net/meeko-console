@@ -322,10 +322,20 @@ export const routes: RouteRecordRaw[] = [
             redirect: { name: 'settings-gateway-credentials' },
           },
           {
-            path: 'settings/memory',
-            name: 'yomi-settings-memory',
+            path: 'settings/business',
+            name: 'yomi-settings-business',
+            component: () => import('@/features/yomi/views/BusinessSettingView.vue'),
+            meta: { title: '业务设置', requiresAuth: true, roles: ['Admin'] },
+          },
+          {
+            path: 'settings/chat',
+            redirect: { name: 'yomi-settings-chat-memory' },
+          },
+          {
+            path: 'settings/chat/memory',
+            name: 'yomi-settings-chat-memory',
             component: () => import('@/features/yomi/views/MemorySettingView.vue'),
-            meta: { title: '演练场记忆', requiresAuth: true, roles: ['Admin'] },
+            meta: { title: '对话设置', requiresAuth: true, roles: ['Admin'] },
           },
           {
             path: 'settings/rate',

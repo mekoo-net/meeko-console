@@ -257,10 +257,7 @@ onMounted(() => {
 
 <template>
   <div class="page">
-    <PageHeader
-      title="模型渠道"
-      description="上游模型凭据。一个模型渠道 = 一组凭据 + 一种 apiType + 一组渠道模型 + 对外上架映射。连续错误自动停用，需人工恢复。"
-    >
+    <PageHeader title="模型渠道">
       <template #actions>
         <el-button :icon="Plus" type="primary" @click="openCreate">新建模型渠道</el-button>
       </template>
