@@ -322,6 +322,12 @@ export const routes: RouteRecordRaw[] = [
             redirect: { name: 'settings-gateway-credentials' },
           },
           {
+            path: 'settings/memory',
+            name: 'yomi-settings-memory',
+            component: () => import('@/features/yomi/views/MemorySettingView.vue'),
+            meta: { title: '演练场记忆', requiresAuth: true, roles: ['Admin'] },
+          },
+          {
             path: 'settings/rate',
             component: () => import('@/features/yomi/views/RateSettingsLayout.vue'),
             meta: { title: '速率设置', requiresAuth: true, roles: ['Admin'] },

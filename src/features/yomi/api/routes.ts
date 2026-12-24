@@ -31,5 +31,7 @@ export const yomiPlatformPaths = {
   adminBackends: '/yomi/api/admin/backends',
   /** 官网活动中心（含封面直传的 sign / confirm） */
   adminActivities: '/yomi/api/admin/activities',
+  /** 业务设置（按节：注册开关、演练场记忆） */
+  adminSetting: '/yomi/api/admin/setting',
   publicRate: '/yomi/api/rate',
 } as const;

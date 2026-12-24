@@ -8,6 +8,7 @@ import { YomiRateMock } from './mock/yomiRateMock';
 import { YomiProviderMock } from './mock/yomiProviderMock';
 import { YomiBackendMock } from './mock/yomiBackendMock';
 import { YomiRateLimitMock } from './mock/yomiRateLimitMock';
+import { YomiSettingMock } from './mock/yomiSettingMock';
 import { YomiPricingMock } from './mock/yomiPricingMock';
 import { YomiActivityMock } from './mock/yomiActivityMock';
 import { YomiActivityRewardMock } from './mock/yomiActivityRewardMock';
@@ -16,6 +17,7 @@ import { YomiActivityRewardHttpAdapter } from '@/features/yomi/api/adapters/yomi
 import { YomiPricingHttpAdapter } from '@/features/yomi/api/adapters/yomiPricingAdapter';
 import { YomiBackendHttpAdapter } from '@/features/yomi/api/adapters/yomiBackendAdapter';
 import { YomiRateLimitHttpAdapter } from '@/features/yomi/api/adapters/yomiRateLimitAdapter';
+import { YomiSettingHttpAdapter } from '@/features/yomi/api/adapters/yomiSettingAdapter';
 import { YomiCatalogHttpAdapter } from '@/features/yomi/api/adapters/yomiCatalogAdapter';
 import { YomiVendorRouteHttpAdapter } from '@/features/yomi/api/adapters/yomiVendorRouteAdapter';
 import { YomiProviderHttpAdapter } from '@/features/yomi/api/adapters/yomiProviderAdapter';
@@ -30,6 +32,7 @@ import type { YomiRatePort } from './ports/yomiRatePort';
 import type { YomiProviderPort } from './ports/yomiProviderPort';
 import type { YomiBackendPort } from './ports/yomiBackendPort';
 import type { YomiRateLimitPort } from './ports/yomiRateLimitPort';
+import type { YomiSettingPort } from './ports/yomiSettingPort';
 import type { YomiPricingPort } from './ports/yomiPricingPort';
 import type { YomiActivityPort } from './ports/yomiActivityPort';
 import type { YomiActivityRewardPort } from './ports/yomiActivityRewardPort';
@@ -51,6 +54,7 @@ abstract class YomiServices {
   abstract readonly logs: YomiLogsPort;
   abstract readonly backend: YomiBackendPort;
   abstract readonly rateLimit: YomiRateLimitPort;
+  abstract readonly setting: YomiSettingPort;
   abstract readonly activities: YomiActivityPort;
   abstract readonly activityRewards: YomiActivityRewardPort;
 }
@@ -65,6 +69,7 @@ class YomiMockServices extends YomiServices {
   readonly logs = new YomiLogsMock();
   readonly backend = new YomiBackendMock();
   readonly rateLimit = new YomiRateLimitMock();
+  readonly setting = new YomiSettingMock();
   readonly activities = new YomiActivityMock();
   readonly activityRewards = new YomiActivityRewardMock();
 }
@@ -79,6 +84,7 @@ class YomiHttpServices extends YomiServices {
   readonly logs = new YomiLogsHttpAdapter();
   readonly backend = new YomiBackendHttpAdapter();
   readonly rateLimit = new YomiRateLimitHttpAdapter();
+  readonly setting = new YomiSettingHttpAdapter();
   readonly activities = new YomiActivityHttpAdapter();
   readonly activityRewards = new YomiActivityRewardHttpAdapter();
 }
@@ -119,6 +125,10 @@ export function getYomiBackendPort(): YomiBackendPort {
 
 export function getYomiRateLimitPort(): YomiRateLimitPort {
   return services.rateLimit;
+}
+
+export function getYomiSettingPort(): YomiSettingPort {
+  return services.setting;
 }
 
 export function getYomiActivityPort(): YomiActivityPort {

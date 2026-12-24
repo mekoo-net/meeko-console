@@ -131,7 +131,10 @@ export const navViews: readonly NavView[] = [
         index: '/yomi/settings',
         title: '系统设置',
         icon: Setting,
-        children: [{ type: 'leaf', index: '/yomi/settings/rate', title: '速率设置', icon: Operation }],
+        children: [
+          { type: 'leaf', index: '/yomi/settings/rate', title: '速率设置', icon: Operation },
+          { type: 'leaf', index: '/yomi/settings/memory', title: '演练场记忆', icon: CollectionTag },
+        ],
       },
     ],
   },
